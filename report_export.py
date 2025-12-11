@@ -366,11 +366,11 @@ def generate_pdf_report(db: Session, period: str) -> bytes:
     
     # Enhanced reports table with professional styling
     if reports:
-        elements.append(Paragraph("RECENT REPORTS SUMMARY", section_style))
+        elements.append(Paragraph("ALL REPORTS SUMMARY", section_style))
         
         report_data = [['Date', 'Report Title', 'Location', 'Category', 'Priority', 'Status', 'Assigned To']]
         
-        for report in reports[:12]:  # Limit for better readability
+        for report in reports:  # Show all reports for the selected period
             date_str = report.created_at.strftime('%m/%d/%Y') if report.created_at else 'Unknown'
             title_str = (report.title[:30] + '...') if len(report.title or '') > 30 else (report.title or 'Untitled')
             location_str = (report.location[:18] + '...') if len(report.location or '') > 18 else (report.location or 'Unknown')
