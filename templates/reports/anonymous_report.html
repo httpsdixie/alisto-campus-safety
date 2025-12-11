@@ -90,7 +90,7 @@
 
                         <div class="d-grid gap-2 d-md-flex justify-content-md-end">
                             <a href="/" class="btn btn-secondary me-md-2">Cancel</a>
-                            <button type="submit" class="btn btn-primary">
+                            <button type="submit" class="btn btn-primary" id="submitBtn">
                                 <i class="fas fa-paper-plane me-2"></i>
                                 Submit Anonymous Report
                             </button>
@@ -104,8 +104,80 @@
     </div>
 </div>
 
+<!-- Loading Overlay -->
+<div id="loadingOverlay" class="loading-overlay" style="display: none;">
+    <div class="loading-content">
+        <div class="loading-spinner">
+            <div class="spinner-border text-primary" role="status" style="width: 4rem; height: 4rem;">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+        </div>
+        <div class="loading-text mt-3">
+            <h4 class="text-primary mb-2">Submitting Your Report...</h4>
+            <p class="text-muted mb-3">Please wait while we process your submission</p>
+            <div class="progress" style="height: 8px;">
+                <div class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" style="width: 0%"></div>
+            </div>
+            <small class="text-muted mt-2 d-block">
+                <i class="fas fa-cloud-upload-alt me-1"></i>
+                <span id="loadingMessage">Uploading photo evidence...</span>
+            </small>
+        </div>
+    </div>
+</div>
+
+<style>
+.loading-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.8);
+    z-index: 9999;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.loading-content {
+    background: white;
+    padding: 3rem 2rem;
+    border-radius: 15px;
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    max-width: 400px;
+    width: 90%;
+}
+
+.loading-spinner {
+    margin-bottom: 1rem;
+}
+
+.progress {
+    background-color: #e9ecef;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.progress-bar {
+    background: linear-gradient(45deg, #007bff, #0056b3);
+    transition: width 0.3s ease;
+}
+
+@keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+    100% { transform: scale(1); }
+}
+
+.loading-content {
+    animation: pulse 2s infinite;
+}
+</style>
+
 <script>
-// Form validation
+// Form validation and loading screen
 document.getElementById('anonymousReportForm').addEventListener('submit', function(e) {
     const title = document.getElementById('title').value.trim();
     const location = document.getElementById('location').value.trim();
@@ -134,8 +206,75 @@ document.getElementById('anonymousReportForm').addEventListener('submit', functi
         return false;
     }
     
+    // Show loading screen
+    showLoadingScreen();
+    
     return true;
 });
+
+// Loading screen functions
+function showLoadingScreen() {
+    const overlay = document.getElementById('loadingOverlay');
+    const progressBar = overlay.querySelector('.progress-bar');
+    const loadingMessage = document.getElementById('loadingMessage');
+    const submitBtn = document.getElementById('submitBtn');
+    
+    // Disable submit button
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<i class="fas fa-hourglass-half me-2"></i>Submitting...';
+    
+    // Show overlay
+    overlay.style.display = 'flex';
+    
+    // Animate progress bar
+    let progress = 0;
+    const messages = [
+        'Uploading photo evidence...',
+        'Validating report details...',
+        'Processing submission...',
+        'Creating ticket ID...',
+        'Sending confirmation email...',
+        'Almost done...'
+    ];
+    
+    const progressInterval = setInterval(() => {
+        progress += Math.random() * 15 + 5; // Random progress between 5-20%
+        
+        if (progress > 95) {
+            progress = 95; // Don't complete until actual submission is done
+        }
+        
+        progressBar.style.width = progress + '%';
+        
+        // Update message based on progress
+        const messageIndex = Math.floor((progress / 100) * messages.length);
+        if (messageIndex < messages.length) {
+            loadingMessage.textContent = messages[messageIndex];
+        }
+        
+        if (progress >= 95) {
+            clearInterval(progressInterval);
+            loadingMessage.textContent = 'Finalizing submission...';
+        }
+    }, 300);
+    
+    // Auto-hide after 30 seconds (fallback)
+    setTimeout(() => {
+        hideLoadingScreen();
+    }, 30000);
+}
+
+function hideLoadingScreen() {
+    const overlay = document.getElementById('loadingOverlay');
+    const progressBar = overlay.querySelector('.progress-bar');
+    
+    // Complete the progress bar
+    progressBar.style.width = '100%';
+    
+    setTimeout(() => {
+        overlay.style.display = 'none';
+    }, 500);
+}
 
 // Auto-Generate Description Feature
 document.addEventListener('DOMContentLoaded', function() {
