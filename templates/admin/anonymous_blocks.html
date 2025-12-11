@@ -1,0 +1,189 @@
+{% extends "base.html" %}
+
+{% block title %}Anonymous Email Blocks - Admin{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="bi bi-ban me-2"></i>Anonymous Email Blocks</h2>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="/admin/dashboard">Admin</a></li>
+                        <li class="breadcrumb-item active">Anonymous Blocks</li>
+                    </ol>
+                </nav>
+            </div>
+
+            <!-- Add New Block Form -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="bi bi-plus me-2"></i>
+                        Block Email Address
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="/admin/anonymous-blocks/add" class="row g-3">
+                        <div class="col-md-4">
+                            <label for="email" class="form-label">Email Address</label>
+                            <input type="email" class="form-control" id="email" name="email" required placeholder="user@example.com">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="reason" class="form-label">Reason (Optional)</label>
+                            <input type="text" class="form-control" id="reason" name="reason" placeholder="Reason for blocking this email">
+                        </div>
+                        <div class="col-md-2 d-flex align-items-end">
+                            <button type="submit" class="btn btn-danger w-100">
+                                <i class="bi bi-ban me-2"></i>Block Email
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Blocked Emails List -->
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="bi bi-list me-2"></i>
+                        Blocked Email Addresses ({{ total }} total)
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if blocks %}
+                        <div class="table-responsive">
+                            <table class="table table-striped table-hover">
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th>Email Address</th>
+                                        <th>Blocked By</th>
+                                        <th>Reason</th>
+                                        <th>Date Blocked</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for block in blocks %}
+                                    <tr>
+                                        <td>
+                                            <i class="bi bi-envelope me-2 text-muted"></i>
+                                            {{ block.email }}
+                                        </td>
+                                        <td>
+                                            <i class="bi bi-person me-2 text-muted"></i>
+                                            {% if block.blocked_by %}
+                                                {{ block.blocked_by.full_name }}
+                                            {% else %}
+                                                <em class="text-muted">Unknown User</em>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if block.reason %}
+                                                <span class="text-muted">{{ block.reason }}</span>
+                                            {% else %}
+                                                <em class="text-muted">No reason provided</em>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <i class="bi bi-calendar me-2 text-muted"></i>
+                                            {{ block.created_at.strftime('%b %d, %Y %I:%M %p') }}
+                                        </td>
+                                        <td>
+                                            <form method="POST" action="/admin/anonymous-blocks/{{ block.email }}/remove" style="display: inline;" 
+                                                  onsubmit="return confirm('Are you sure you want to unblock {{ block.email }}?')">
+                                                <button type="submit" class="btn btn-sm btn-success" title="Unblock Email">
+                                                    <i class="bi bi-check me-1"></i>Unblock
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Pagination -->
+                        {% if total_pages > 1 %}
+                        <nav aria-label="Page navigation" class="mt-4">
+                            <ul class="pagination justify-content-center">
+                                {% if page > 1 %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page={{ page - 1 }}">Previous</a>
+                                    </li>
+                                {% endif %}
+                                
+                                {% for p in range(1, total_pages + 1) %}
+                                    {% if p == page %}
+                                        <li class="page-item active">
+                                            <span class="page-link">{{ p }}</span>
+                                        </li>
+                                    {% elif p <= 3 or p >= total_pages - 2 or (p >= page - 1 and p <= page + 1) %}
+                                        <li class="page-item">
+                                            <a class="page-link" href="?page={{ p }}">{{ p }}</a>
+                                        </li>
+                                    {% elif p == 4 and page > 6 %}
+                                        <li class="page-item disabled">
+                                            <span class="page-link">...</span>
+                                        </li>
+                                    {% elif p == total_pages - 3 and page < total_pages - 5 %}
+                                        <li class="page-item disabled">
+                                            <span class="page-link">...</span>
+                                        </li>
+                                    {% endif %}
+                                {% endfor %}
+                                
+                                {% if page < total_pages %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page={{ page + 1 }}">Next</a>
+                                    </li>
+                                {% endif %}
+                            </ul>
+                        </nav>
+                        {% endif %}
+                    {% else %}
+                        <div class="text-center py-5">
+                            <i class="bi bi-inbox display-4 text-muted mb-3"></i>
+                            <h5 class="text-muted">No Blocked Emails</h5>
+                            <p class="text-muted">No email addresses have been blocked from anonymous reporting yet.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Info Card -->
+            <div class="card mt-4 border-info">
+                <div class="card-header bg-info text-white">
+                    <h6 class="mb-0">
+                        <i class="bi bi-info-circle me-2"></i>
+                        About Anonymous Email Blocking
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>When to Block Emails:</h6>
+                            <ul class="text-muted">
+                                <li>Repeated spam or false reports</li>
+                                <li>Abusive or inappropriate content</li>
+                                <li>Violation of reporting guidelines</li>
+                                <li>Suspected automated submissions</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Effects of Blocking:</h6>
+                            <ul class="text-muted">
+                                <li>Email cannot submit anonymous reports</li>
+                                <li>Existing reports remain unaffected</li>
+                                <li>User can still create regular account</li>
+                                <li>Block can be removed anytime</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

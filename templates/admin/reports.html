@@ -1,0 +1,246 @@
+{% extends "base.html" %}
+
+{% block title %}All Reports{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="text-primary mb-1">
+            <i class="bi bi-clipboard-data me-2"></i>All Reports
+        </h2>
+        <p class="text-muted mb-0">Manage all submitted campus safety reports</p>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body">
+        <form id="adminSearchForm" method="GET" action="/admin/reports" class="row g-2">
+            <div class="col-12">
+                <input type="text" class="form-control admin-auto-search" name="keyword" placeholder="🔍 Search by keyword or ticket ID..." value="{{ keyword }}">
+            </div>
+            <div class="col-6 col-md-3">
+                <select class="form-select admin-auto-search" name="category">
+                    <option value="">📁 Category</option>
+                    <option value="Infrastructure" {% if category == 'Infrastructure' %}selected{% endif %}>Infrastructure</option>
+                    <option value="Safety Hazard" {% if category == 'Safety Hazard' %}selected{% endif %}>Safety Hazard</option>
+                    <option value="Electrical" {% if category == 'Electrical' %}selected{% endif %}>Electrical</option>
+                    <option value="Plumbing" {% if category == 'Plumbing' %}selected{% endif %}>Plumbing</option>
+                    <option value="Sanitation" {% if category == 'Sanitation' %}selected{% endif %}>Sanitation</option>
+                    <option value="Security" {% if category == 'Security' %}selected{% endif %}>Security</option>
+                    <option value="Other" {% if category == 'Other' %}selected{% endif %}>Other</option>
+                </select>
+            </div>
+            <div class="col-6 col-md-3">
+                <select class="form-select admin-auto-search" name="status">
+                    <option value="">📊 Status</option>
+                    <option value="Submitted" {% if status == 'Submitted' %}selected{% endif %}>Under Review</option>
+                    <option value="Rejected" {% if status == 'Rejected' %}selected{% endif %}>Rejected</option>
+
+                    <option value="In Progress" {% if status == 'In Progress' %}selected{% endif %}>In Progress</option>
+                    <option value="Resolved" {% if status == 'Resolved' %}selected{% endif %}>Resolved</option>
+                </select>
+            </div>
+            <div class="col-6 col-md-3">
+                <select class="form-select admin-auto-search" name="priority">
+                    <option value="">⚠️ Priority</option>
+                    <option value="Low" {% if priority == 'Low' %}selected{% endif %}>Low</option>
+                    <option value="Medium" {% if priority == 'Medium' %}selected{% endif %}>Medium</option>
+                    <option value="High" {% if priority == 'High' %}selected{% endif %}>High</option>
+                </select>
+            </div>
+            <div class="col-6 col-md-3">
+                <select class="form-select admin-auto-search" name="sort_by">
+                    <option value="newest" {% if sort_by == 'newest' %}selected{% endif %}>🕐 Newest</option>
+                    <option value="oldest" {% if sort_by == 'oldest' %}selected{% endif %}>🕐 Oldest</option>
+                    <option value="priority_high" {% if sort_by == 'priority_high' %}selected{% endif %}>⬆️ High Priority</option>
+                    <option value="priority_low" {% if sort_by == 'priority_low' %}selected{% endif %}>⬇️ Low Priority</option>
+                </select>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+setTimeout(() => {
+    document.querySelectorAll('.admin-auto-search').forEach(element => {
+        element.addEventListener('input', () => document.getElementById('adminSearchForm').submit());
+        element.addEventListener('change', () => document.getElementById('adminSearchForm').submit());
+    });
+}, 100);
+</script>
+
+{% if reports %}
+    <!-- Mobile Card View -->
+    <div class="d-md-none">
+        {% for report in reports %}
+        <div class="card border-0 shadow-sm mb-3">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <code class="text-primary">{{ report.ticket_id }}</code>
+                    <div>
+                        {% if report.priority == 'High' %}
+                            <span class="badge bg-danger">High</span>
+                        {% elif report.priority == 'Medium' %}
+                            <span class="badge bg-warning text-dark">Medium</span>
+                        {% else %}
+                            <span class="badge bg-info">Low</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <h6 class="mb-2">{{ report.title }}</h6>
+                <p class="text-muted small mb-2">
+                    {% if report.is_anonymous %}
+                        <i class="bi bi-person-fill-slash text-warning"></i> {{ report.anonymous_reporter_name }} <span class="badge bg-warning text-dark">Anonymous</span><br>
+                    {% elif report.reporter %}
+                        <i class="bi bi-person"></i> {{ report.reporter.full_name }}<br>
+                    {% else %}
+                        <i class="bi bi-person"></i> Unknown Reporter<br>
+                    {% endif %}
+                    <i class="bi bi-geo-alt"></i> {{ report.location }}
+                    {% if report.assigned_staff %}<br>
+                    <i class="bi bi-person-check"></i> Assigned to: {{ report.assigned_staff }}
+                    {% endif %}
+                </p>
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    {% if report.category %}
+                        <span class="badge bg-secondary">{{ report.category }}</span>
+                    {% else %}
+                        <span class="badge bg-light text-dark">Not Assigned</span>
+                    {% endif %}
+                    {% if report.status == 'Submitted' %}
+                        <span class="badge bg-warning text-dark">Under Review</span>
+                    {% elif report.status == 'Rejected' %}
+                        <span class="badge bg-danger">Rejected</span>
+                    {% elif report.status == 'In Progress' %}
+                        <span class="badge bg-info">In Progress</span>
+                    {% else %}
+                        <span class="badge bg-success">Resolved</span>
+                    {% endif %}
+                </div>
+                <div class="d-flex justify-content-between align-items-center">
+                    <small class="text-muted">{{ report.created_at.strftime('%b %d, %Y') }}</small>
+                    <a href="/admin/report/{{ report.id }}" class="btn btn-sm btn-primary">
+                        <i class="bi bi-pencil me-1"></i>Manage
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Desktop Table View -->
+    <div class="card border-0 shadow-sm d-none d-md-block">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Ticket ID</th>
+                            <th>Title</th>
+                            <th>Reporter</th>
+                            <th>Assigned Staff</th>
+                            <th>Location</th>
+                            <th>Category</th>
+                            <th>Priority</th>
+                            <th>Status</th>
+                            <th>Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for report in reports %}
+                        <tr>
+                            <td><code>{{ report.ticket_id }}</code></td>
+                            <td>{{ report.title[:25] }}{% if report.title|length > 25 %}...{% endif %}</td>
+                            <td>
+                                {% if report.is_anonymous %}
+                                    {{ report.anonymous_reporter_name[:15] }}{% if report.anonymous_reporter_name|length > 15 %}...{% endif %} <small class="text-warning">(Anon)</small>
+                                {% elif report.reporter %}
+                                    {{ report.reporter.full_name[:15] }}{% if report.reporter.full_name|length > 15 %}...{% endif %}
+                                {% else %}
+                                    Unknown Reporter
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if report.assigned_staff %}
+                                    <small class="text-primary">{{ report.assigned_staff[:12] }}{% if report.assigned_staff|length > 12 %}...{% endif %}</small>
+                                {% else %}
+                                    <small class="text-muted">-</small>
+                                {% endif %}
+                            </td>
+                            <td>{{ report.location[:20] }}{% if report.location|length > 20 %}...{% endif %}</td>
+                            <td>
+                                {% if report.category %}
+                                    <span class="badge bg-secondary">{{ report.category }}</span>
+                                {% else %}
+                                    <span class="badge bg-light text-dark">Not Assigned</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if report.priority %}
+                                    {% if report.priority == 'High' %}
+                                        <span class="badge bg-danger">High</span>
+                                    {% elif report.priority == 'Medium' %}
+                                        <span class="badge bg-warning text-dark">Medium</span>
+                                    {% else %}
+                                        <span class="badge bg-info">Low</span>
+                                    {% endif %}
+                                {% else %}
+                                    <span class="badge bg-light text-dark">Not Assigned</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if report.status == 'Submitted' %}
+                                    <span class="badge bg-warning text-dark">Under Review</span>
+                                {% elif report.status == 'Rejected' %}
+                                    <span class="badge bg-danger">Rejected</span>
+                                {% elif report.status == 'In Progress' %}
+                                    <span class="badge bg-info">In Progress</span>
+                                {% else %}
+                                    <span class="badge bg-success">Resolved</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ report.created_at.strftime('%b %d, %Y') }}</td>
+                            <td>
+                                <a href="/admin/report/{{ report.id }}" class="btn btn-sm btn-primary">
+                                    <i class="bi bi-pencil"></i> Manage
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    {% if total_pages > 1 %}
+    <nav class="p-3">
+        <ul class="pagination justify-content-center mb-0">
+            {% if page > 1 %}
+                <li class="page-item">
+                    <a class="page-link" href="/admin/reports?page={{ page - 1 }}&keyword={{ keyword }}&category={{ category }}&priority={{ priority }}&status={{ status }}&sort_by={{ sort_by }}">Previous</a>
+                </li>
+            {% endif %}
+            
+            {% for p in range(1, total_pages + 1) %}
+                <li class="page-item {% if p == page %}active{% endif %}">
+                    <a class="page-link" href="/admin/reports?page={{ p }}&keyword={{ keyword }}&category={{ category }}&priority={{ priority }}&status={{ status }}&sort_by={{ sort_by }}">{{ p }}</a>
+                </li>
+            {% endfor %}
+            
+            {% if page < total_pages %}
+                <li class="page-item">
+                    <a class="page-link" href="/admin/reports?page={{ page + 1 }}&keyword={{ keyword }}&category={{ category }}&priority={{ priority }}&status={{ status }}&sort_by={{ sort_by }}">Next</a>
+                </li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+{% else %}
+    <div class="text-center py-5">
+        <i class="bi bi-inbox display-4 text-muted"></i>
+        <p class="text-muted mt-3">No reports found matching your criteria.</p>
+    </div>
+{% endif %}
+{% endblock %}

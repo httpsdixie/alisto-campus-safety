@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block title %}My Profile{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-primary text-white py-4 text-center">
+                <div class="mb-3">
+                    <i class="bi bi-person-circle display-4"></i>
+                </div>
+                <h4 class="mb-1">{{ current_user.full_name }}</h4>
+                <p class="mb-0 opacity-75">@{{ current_user.username }}</p>
+                <div class="mt-2">
+                    {% if current_user.is_admin %}
+                        <span class="badge bg-warning text-dark me-2">Administrator</span>
+                    {% endif %}
+                    <span class="badge {% if current_user.user_type == 'Faculty' %}bg-primary{% else %}bg-info{% endif %}">
+                        {{ current_user.user_type }}
+                    </span>
+                </div>
+            </div>
+            <div class="card-body p-4">
+                <div class="row">
+                    <div class="col-md-6 mb-4">
+                        <div class="bg-light p-3 rounded">
+                            <p class="text-muted mb-1 small">{% if current_user.user_type == 'Faculty' %}Faculty{% else %}Student{% endif %} ID</p>
+                            <p class="mb-0 fw-bold"><i class="bi bi-person-badge me-2 text-primary"></i>{{ current_user.student_id }}</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-4">
+                        <div class="bg-light p-3 rounded">
+                            <p class="text-muted mb-1 small">Email Address</p>
+                            <p class="mb-0 fw-bold"><i class="bi bi-envelope me-2 text-primary"></i>{{ current_user.email }}</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-4">
+                        <div class="bg-light p-3 rounded">
+                            <p class="text-muted mb-1 small">Member Since</p>
+                            <p class="mb-0 fw-bold"><i class="bi bi-calendar me-2 text-primary"></i>{{ current_user.created_at.strftime('%B %d, %Y') }}</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-4">
+                        <div class="bg-light p-3 rounded">
+                            <p class="text-muted mb-1 small">Account Status</p>
+                            <p class="mb-0 fw-bold">
+                                {% if current_user.is_active %}
+                                    <i class="bi bi-check-circle me-2 text-success"></i>Active
+                                {% else %}
+                                    <i class="bi bi-x-circle me-2 text-danger"></i>Inactive
+                                {% endif %}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                
+                {% if not current_user.is_admin %}
+                <hr>
+                <h5 class="mb-3"><i class="bi bi-bar-chart me-2 text-primary"></i>Report Statistics</h5>
+                <div class="row text-center">
+                    <div class="col-6">
+                        <div class="bg-primary p-3 rounded">
+                            <h3 class="text-white mb-0">{{ total_reports }}</h3>
+                            <p class="text-white mb-0 small">Total Reports</p>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="bg-success p-3 rounded">
+                            <h3 class="text-white mb-0">{{ resolved_reports }}</h3>
+                            <p class="text-white mb-0 small">Resolved</p>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+            <div class="card-footer bg-light text-center py-3">
+                <a href="/dashboard" class="btn btn-outline-primary">
+                    <i></i>Back to Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

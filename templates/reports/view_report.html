@@ -1,0 +1,374 @@
+{% extends "base.html" %}
+
+{% block title %}Report {{ report.ticket_id }}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white py-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="bi bi-file-text me-2 text-primary"></i>Report Details
+                    </h5>
+                    <code class="bg-light px-2 py-1 rounded">{{ report.ticket_id }}</code>
+                </div>
+            </div>
+            <div class="card-body">
+                <h4 class="mb-3">{{ report.title }}</h4>
+                
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <p class="mb-2">
+                            <i class="bi bi-geo-alt text-primary me-2"></i>
+                            <strong>Location:</strong> {{ report.location }}
+                        </p>
+                        <p class="mb-2">
+                            <i class="bi bi-tag text-primary me-2"></i>
+                            <strong>Category:</strong> 
+                            <span class="badge bg-secondary">{{ report.category }}</span>
+                        </p>
+                    </div>
+                    <div class="col-md-6">
+                        <p class="mb-2">
+                            <i class="bi bi-exclamation-circle text-primary me-2"></i>
+                            <strong>Priority:</strong>
+                            {% if report.priority %}
+                                {% if report.priority == 'High' %}
+                                    <span class="badge bg-danger">High</span>
+                                {% elif report.priority == 'Medium' %}
+                                    <span class="badge bg-warning text-dark">Medium</span>
+                                {% else %}
+                                    <span class="badge bg-info">Low</span>
+                                {% endif %}
+                            {% else %}
+                                <span class="badge bg-light text-dark">Not Assigned</span>
+                            {% endif %}
+                        </p>
+                        <p class="mb-2">
+                            <i class="bi bi-flag text-primary me-2"></i>
+                            <strong>Status:</strong>
+                            {% if report.status == 'Submitted' %}
+                                <span class="badge bg-warning text-dark">Under Review</span>
+                            {% elif report.status == 'Rejected' %}
+                                <span class="badge bg-danger">Rejected</span>
+                            {% elif report.status == 'In Progress' %}
+                                <span class="badge bg-info">In Progress</span>
+                            {% else %}
+                                <span class="badge bg-success">Resolved</span>
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="mb-4">
+                    <h6 class="text-muted mb-2">Description</h6>
+                    {% if report.description and report.description.strip() %}
+                        <p class="bg-light p-3 rounded">{{ report.description }}</p>
+                    {% else %}
+                        <p class="bg-light p-3 rounded text-muted fst-italic">No additional description provided</p>
+                    {% endif %}
+                </div>
+                
+                {% if report.status == 'Rejected' and report.rejection_reason %}
+                <div class="mb-4">
+                    <h6 class="text-muted mb-2"><i class="bi bi-x-circle me-1 text-danger"></i>Rejection Reason</h6>
+                    <div class="alert alert-danger">
+                        <p class="mb-0">{{ report.rejection_reason }}</p>
+                    </div>
+                </div>
+                {% endif %}
+                
+                {% if report.photo_path %}
+                <div class="mb-4">
+                    <h6 class="text-muted mb-2">Photo Evidence</h6>
+                    {% if report.photo_path.startswith('http://') or report.photo_path.startswith('https://') %}
+                        <img src="{{ report.photo_path }}" class="img-fluid rounded" alt="Report photo" style="max-height: 400px;">
+                    {% else %}
+                        <img src="/static/uploads/{{ report.photo_path }}" class="img-fluid rounded" alt="Report photo" style="max-height: 400px;">
+                    {% endif %}
+                </div>
+                {% endif %}
+                
+                {% if report.assigned_staff %}
+                <div class="mb-4">
+                    <h6 class="text-muted mb-2">Assigned Staff</h6>
+                    <div class="alert alert-primary mb-0">
+                        <i class="bi bi-person-check me-2"></i><strong>{{ report.assigned_staff }}</strong> is handling your report
+                    </div>
+                </div>
+                {% endif %}
+                
+                {% if report.admin_notes %}
+                <div class="mb-4">
+                    <h6 class="text-muted mb-2">Admin Notes</h6>
+                    <div class="alert alert-info mb-0">
+                        <i class="bi bi-info-circle me-2"></i>{{ report.admin_notes }}
+                    </div>
+                </div>
+                {% endif %}
+                
+                <div class="row text-muted small">
+                    <div class="col-md-6">
+                        <p class="mb-1"><i class="bi bi-calendar me-2"></i>Submitted: {{ (report.created_at|philippine_time).strftime('%B %d, %Y at %I:%M %p') }}</p>
+                    </div>
+                    {% if report.resolved_at %}
+                    <div class="col-md-6">
+                        <p class="mb-1"><i class="bi bi-check-circle text-success me-2"></i>Resolved: {{ (report.resolved_at|philippine_time).strftime('%B %d, %Y at %I:%M %p') }}</p>
+                    </div>
+                    {% endif %}
+                </div>
+                
+                {% if report.status == 'Resolved' and report.assigned_admin %}
+                <div class="mt-4 p-3 bg-success bg-opacity-10 rounded border border-success">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0">
+                            <i class="bi bi-check2-circle text-success fs-3 me-3"></i>
+                        </div>
+                        <div>
+                            <h6 class="mb-1"><i class="bi bi-shield-check me-1"></i>Resolution Proof</h6>
+                            <p class="text-muted mb-0 small">
+                                Marked as Resolved by <strong>{{ report.assigned_admin.full_name }}</strong> on <br>
+                                <strong>{{ (report.resolved_at|philippine_time).strftime('%B %d, %Y at %I:%M %p') }}</strong>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                
+                {% if report.proof_path %}
+                <div class="mt-3">
+                    <h6 class="text-muted mb-2"><i class="bi bi-file-earmark-image me-1"></i>Resolution Evidence</h6>
+                    {% if report.proof_path.lower().endswith('.pdf') %}
+                        {% if report.proof_path.startswith('http://') or report.proof_path.startswith('https://') %}
+                            <a href="{{ report.proof_path }}" target="_blank" class="btn btn-outline-primary btn-sm">
+                                <i class="bi bi-file-pdf me-1"></i>View PDF Proof
+                            </a>
+                        {% else %}
+                            <a href="/static/uploads/{{ report.proof_path }}" target="_blank" class="btn btn-outline-primary btn-sm">
+                                <i class="bi bi-file-pdf me-1"></i>View PDF Proof
+                            </a>
+                        {% endif %}
+                    {% else %}
+                        {% if report.proof_path.startswith('http://') or report.proof_path.startswith('https://') %}
+                            <img src="{{ report.proof_path }}" class="img-fluid rounded" alt="Resolution proof" style="max-height: 300px;">
+                        {% else %}
+                            <img src="/static/uploads/{{ report.proof_path }}" class="img-fluid rounded" alt="Resolution proof" style="max-height: 300px;">
+                        {% endif %}
+                    {% endif %}
+                </div>
+                {% endif %}
+                {% endif %}
+            </div>
+        </div>
+        
+        {% if report.status == 'Resolved' and not report.feedback and report.user_id == current_user.id %}
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-success text-white py-3">
+                <h5 class="mb-0"><i class="bi bi-star me-2"></i>Provide Feedback</h5>
+            </div>
+            <div class="card-body">
+                <p class="text-muted mb-3">Please confirm the issue has been resolved before providing your rating.</p>
+                <form method="POST" action="/report/{{ report.id }}/feedback">
+                    <div class="mb-3">
+                        <label class="form-label">Rating <span class="text-danger">*</span></label>
+                        <div class="star-rating">
+                            {% for i in range(5, 0, -1) %}
+                                <input type="radio" id="star{{ i }}" name="rating" value="{{ i }}" {% if i == 5 %}checked{% endif %} required>
+                                <label for="star{{ i }}"><i class="bi bi-star-fill"></i></label>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="comments" class="form-label">Comments (Optional)</label>
+                        <textarea class="form-control" id="comments" name="comments" rows="3" placeholder="Share your experience..."></textarea>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-success">
+                        <i class="bi bi-send me-2"></i>Submit Feedback
+                    </button>
+                </form>
+            </div>
+        </div>
+        {% endif %}
+        
+        {% if report.feedback %}
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white py-3">
+                <h5 class="mb-0"><i class="bi bi-chat-dots me-2 text-primary"></i>Your Feedback</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <span class="text-warning">
+                        {% for i in range(report.feedback.rating) %}
+                            <i class="bi bi-star-fill"></i>
+                        {% endfor %}
+                        {% for i in range(5 - report.feedback.rating) %}
+                            <i class="bi bi-star"></i>
+                        {% endfor %}
+                    </span>
+                    <span class="ms-2 text-muted"><strong>({{ report.feedback.rating }}/5)</strong></span>
+                </div>
+                {% if report.feedback.comments %}
+                <p class="mb-3">{{ report.feedback.comments }}</p>
+                {% endif %}
+                <div class="alert alert-info mb-0">
+                    <p class="mb-1">
+                        <i class="bi bi-info-circle me-2"></i>
+                        {% if report.feedback.resolution_confirmed %}
+                            <strong><i class="bi bi-check-circle text-success me-1"></i>Resolution confirmed</strong>
+                        {% else %}
+                            <strong><i class="bi bi-x-circle text-danger me-1"></i>Resolution not confirmed</strong>
+                        {% endif %}
+                    </p>
+                    <small class="text-muted">Submitted on {{ (report.feedback.created_at|philippine_time).strftime('%B %d, %Y at %I:%M %p') }}</small>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+    
+    <div class="col-lg-4">
+        {% if current_user.is_admin and not report.is_anonymous and report.reporter and report.reporter.id != current_user.id and not report.reporter.is_super_admin %}
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white py-3">
+                <h5 class="mb-0"><i class="bi bi-person-gear me-2 text-primary"></i>User Actions</h5>
+            </div>
+            <div class="card-body text-center">
+                <p class="text-muted small mb-3">Manage the reporter's account</p>
+                <form method="POST" action="/admin/user/{{ report.reporter.id }}/toggle-status" class="d-inline">
+                    {% if report.reporter.is_active %}
+                        <button type="submit" class="btn btn-outline-danger" onclick="return confirm('Are you sure you want to deactivate {{ report.reporter.full_name }}?')" title="Deactivate User">
+                            <i class="bi bi-person-x me-1"></i>Deactivate User
+                        </button>
+                    {% else %}
+                        <button type="submit" class="btn btn-outline-success" title="Activate User">
+                            <i class="bi bi-person-check me-1"></i>Activate User
+                        </button>
+                    {% endif %}
+                </form>
+            </div>
+        </div>
+        {% endif %}
+        
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white py-3">
+                <h5 class="mb-0"><i class="bi bi-clock-history me-2 text-primary"></i>Status History</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="timeline p-3">
+                    {% for history in status_history %}
+                    <div class="timeline-item mb-3 pb-3 border-bottom">
+                        <div class="d-flex">
+                            <div class="flex-shrink-0">
+                                {% if history.new_status == 'Resolved' %}
+                                    <div class="bg-success rounded-circle p-2 text-white">
+                                        <i class="bi bi-check"></i>
+                                    </div>
+                                {% elif history.new_status == 'In Progress' %}
+                                    <div class="bg-info rounded-circle p-2 text-white">
+                                        <i class="bi bi-arrow-repeat"></i>
+                                    </div>
+                                {% else %}
+                                    <div class="bg-warning rounded-circle p-2">
+                                        <i class="bi bi-clock"></i>
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <div class="flex-grow-1 ms-3">
+                                <p class="mb-1">
+                                    {% if history.old_status %}
+                                        <span class="text-muted">{{ history.old_status }}</span>
+                                        <i class="bi bi-arrow-right mx-1"></i>
+                                    {% endif %}
+                                    <strong>{{ history.new_status }}</strong>
+                                </p>
+                                {% if history.notes %}
+                                <p class="text-muted small mb-1">{{ history.notes }}</p>
+                                {% endif %}
+                                <small class="text-muted">
+                                    {{ (history.created_at|philippine_time).strftime('%b %d, %Y %I:%M %p') }}
+                                    <br>by {{ history.changed_by.full_name }}
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="mt-3">
+            <a href="/my-reports" class="btn btn-outline-primary w-100">
+                Back to My Reports
+            </a>
+        </div>
+        
+        {% if report.user_id == current_user.id and report.status == 'Submitted' %}
+        <div class="mt-2">
+            <button type="button" class="btn btn-outline-danger w-100" data-bs-toggle="modal" data-bs-target="#deleteModal_{{ report.id }}">
+                <i class="bi bi-trash me-2"></i>Delete Report
+            </button>
+        </div>
+        
+        <!-- Delete Confirmation Modal -->
+        <div class="modal fade" id="deleteModal_{{ report.id }}" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content border-0">
+                    <div class="modal-header bg-danger text-white border-0">
+                        <h5 class="modal-title" id="deleteModalLabel">
+                            <i class="bi bi-exclamation-triangle me-2"></i>Confirm Delete
+                        </h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="alert alert-danger mb-3" role="alert">
+                            <i class="bi bi-exclamation-circle me-2"></i>
+                            <strong>Warning:</strong> Delete report can't be retrieved. This action is permanent.
+                        </div>
+                        <p class="mb-0"><strong>Are you sure you want to delete this report?</strong></p>
+                    </div>
+                    <div class="modal-footer border-0">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                            <i class="bi bi-x-circle me-2"></i>Cancel
+                        </button>
+                        <form method="POST" action="/report/{{ report.id }}/delete" style="display: inline;">
+                            <button type="submit" class="btn btn-danger">
+                                <i class="bi bi-trash me-2"></i>Delete Permanently
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+
+{% block extra_css %}
+<style>
+.star-rating {
+    display: flex;
+    flex-direction: row-reverse;
+    justify-content: flex-end;
+}
+.star-rating input {
+    display: none;
+}
+.star-rating label {
+    cursor: pointer;
+    font-size: 1.5rem;
+    color: #ddd;
+    padding: 0 2px;
+}
+.star-rating label:hover,
+.star-rating label:hover ~ label,
+.star-rating input:checked ~ label {
+    color: #FFD700;
+}
+</style>
+{% endblock %}

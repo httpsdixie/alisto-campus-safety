@@ -1,0 +1,296 @@
+{% extends "base.html" %}
+
+{% block title %}Anonymous Report - Alisto!{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-user-secret me-2"></i>
+                        Submit Anonymous Report
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <strong>Anonymous Reporting:</strong> Your identity will be kept confidential. Only your role and email are required for communication purposes and will not be shared with others.
+                    </div>
+
+                    <form method="POST" enctype="multipart/form-data" id="anonymousReportForm">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="role" class="form-label">Your Role <span class="text-danger">*</span></label>
+                                <select class="form-select" id="role" name="role" required>
+                                    <option value="">Select your role...</option>
+                                    <option value="Student">Student</option>
+                                    <option value="Faculty">Faculty</option>
+                                    <option value="Staff">Staff</option>
+                                    <option value="Visitor">Visitor</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                                <div class="form-text">This will be kept confidential</div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="email" class="form-label">Your Email <span class="text-danger">*</span></label>
+                                <input type="email" class="form-control" id="email" name="email" required maxlength="120">
+                                <div class="form-text">For confirmation and updates only</div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="title" class="form-label">Issue Title <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="title" name="title" required maxlength="200" placeholder="Brief description of the issue">
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="location" class="form-label">Location <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="location" name="location" required maxlength="200" placeholder="Building, room number, or specific area">
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="description" class="form-label">Detailed Description</label>
+                            <div class="mb-2">
+                                <div class="d-flex gap-2 align-items-center mb-2">
+                                    <small class="text-muted flex-grow-1">Describe the issue (optional):</small>
+                                    <button type="button" class="btn btn-sm btn-warning" id="autoGenerateBtn">
+                                        <i class="fas fa-magic me-1"></i>Auto-Generate
+                                    </button>
+                                </div>
+                                <textarea class="form-control" id="description" name="description" rows="4" placeholder="Describe what happened, when you noticed it, and any safety concerns..."></textarea>
+                            </div>
+                            <div class="form-text">
+                                You can type your own description or use "Auto-Generate" to create one based on your title.
+                            </div>
+                            
+
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="photo" class="form-label">Photo Evidence <span class="text-danger">*</span></label>
+                            <input type="file" class="form-control" id="photo" name="photo" accept="image/*,.pdf" required>
+                            <div class="form-text">Supported formats: JPG, PNG, GIF, PDF (Max 5MB) - Photos are stored securely in the cloud</div>
+                        </div>
+
+
+
+                        <div class="alert alert-warning">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            <strong>Important:</strong>
+                            <ul class="mb-0 mt-2">
+                                <li>You can submit up to 5 anonymous reports per day</li>
+                                <li>Duplicate reports within 24 hours will be rejected</li>
+                                <li>False or spam reports may result in email blocking</li>
+                                <li>You can track your report status using the Ticket ID we'll provide</li>
+                                <li><strong>If you use a registered email, your report will NOT be saved to your dashboard</strong></li>
+                            </ul>
+                        </div>
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="/" class="btn btn-secondary me-md-2">Cancel</a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-paper-plane me-2"></i>
+                                Submit Anonymous Report
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+
+        </div>
+    </div>
+</div>
+
+<script>
+// Form validation
+document.getElementById('anonymousReportForm').addEventListener('submit', function(e) {
+    const title = document.getElementById('title').value.trim();
+    const location = document.getElementById('location').value.trim();
+    const role = document.getElementById('role').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const photo = document.getElementById('photo').files[0];
+    
+    if (!title || !location || !role || !email) {
+        e.preventDefault();
+        alert('Please fill in all required fields.');
+        return false;
+    }
+    
+    // Photo validation
+    if (!photo) {
+        e.preventDefault();
+        alert('Photo evidence is required for all reports.');
+        return false;
+    }
+    
+    // Email validation
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+        e.preventDefault();
+        alert('Please enter a valid email address.');
+        return false;
+    }
+    
+    return true;
+});
+
+// Auto-Generate Description Feature
+document.addEventListener('DOMContentLoaded', function() {
+    const autoGenerateBtn = document.getElementById('autoGenerateBtn');
+    const titleInput = document.getElementById('title');
+    const locationInput = document.getElementById('location');
+    const descriptionTextarea = document.getElementById('description');
+    
+    // Auto-generate description
+    autoGenerateBtn.addEventListener('click', async function() {
+        const title = titleInput.value.trim();
+        const location = locationInput.value.trim();
+        
+        if (!title) {
+            alert('Please enter a title first');
+            titleInput.focus();
+            return;
+        }
+        
+        // Show loading state
+        const originalText = autoGenerateBtn.innerHTML;
+        autoGenerateBtn.innerHTML = '<i class="fas fa-hourglass-split me-1"></i>Generating...';
+        autoGenerateBtn.disabled = true;
+        
+        try {
+            const generatedDescription = await generateDescription(title, location);
+            
+            // Type the description with animation
+            await typeDescription(generatedDescription);
+            
+
+            
+            // Show success message
+            const successMsg = document.createElement('div');
+            successMsg.className = 'alert alert-success alert-dismissible fade show mt-2';
+            successMsg.innerHTML = `
+                <i class="fas fa-check-circle me-2"></i>Description generated! You can edit it as needed.
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            descriptionTextarea.parentNode.appendChild(successMsg);
+            
+            // Auto-remove success message after 3 seconds
+            setTimeout(() => {
+                if (successMsg.parentNode) {
+                    successMsg.remove();
+                }
+            }, 3000);
+            
+        } catch (error) {
+            console.error('Error generating description:', error);
+            alert('Could not generate description. Please try again.');
+        } finally {
+            // Reset button
+            autoGenerateBtn.innerHTML = originalText;
+            autoGenerateBtn.disabled = false;
+        }
+    });
+    
+    // Generate description based on title and location
+    async function generateDescription(title, location) {
+        const titleLower = title.toLowerCase();
+        const locationText = location.trim() ? location : 'this area';
+        
+        let description = '';
+        
+        // ELECTRICAL ISSUES
+        if (titleLower.includes('light') || titleLower.includes('bulb') || titleLower.includes('lighting')) {
+            if (titleLower.includes('broken') || titleLower.includes('not working') || titleLower.includes('out')) {
+                description = `The lights are not working, making it dark and hard to see. This could be dangerous for people walking around.`;
+            } else if (titleLower.includes('flicker') || titleLower.includes('dim')) {
+                description = `The lights keep flickering or are very dim. This makes it hard to see and could hurt people's eyes.`;
+            } else {
+                description = `There is a problem with the lights that makes it hard to see properly.`;
+            }
+        } else if (titleLower.includes('outlet') || titleLower.includes('power') || titleLower.includes('electrical') || titleLower.includes('socket')) {
+            if (titleLower.includes('spark') || titleLower.includes('burning') || titleLower.includes('smoke')) {
+                description = `The electrical outlet is sparking or smells like burning. This is very dangerous and needs immediate attention.`;
+            } else if (titleLower.includes('loose') || titleLower.includes('hanging')) {
+                description = `The electrical outlet or wires are loose and hanging. This could shock someone.`;
+            } else {
+                description = `The electrical outlet is not working. People cannot plug in their devices or equipment.`;
+            }
+        }
+        
+        // PLUMBING ISSUES
+        else if (titleLower.includes('leak') || titleLower.includes('water') || titleLower.includes('drip') || titleLower.includes('flooding')) {
+            if (titleLower.includes('ceiling') || titleLower.includes('roof')) {
+                description = `Water is dripping from the ceiling and making puddles on the floor. This is slippery and could damage things.`;
+            } else if (titleLower.includes('pipe') || titleLower.includes('wall')) {
+                description = `There is water leaking from the wall. This could cause damage and make the area smell bad.`;
+            } else if (titleLower.includes('flood') || titleLower.includes('overflow')) {
+                description = `There is a lot of water flooding the area. This makes it very slippery and dangerous to walk.`;
+            } else {
+                description = `There is water leaking and making puddles. This could make people slip and fall.`;
+            }
+        } else if (titleLower.includes('toilet') || titleLower.includes('restroom') || titleLower.includes('bathroom')) {
+            if (titleLower.includes('clog') || titleLower.includes('overflow') || titleLower.includes('backup')) {
+                description = `The toilet is clogged and water is overflowing. This smells bad and is not clean.`;
+            } else if (titleLower.includes('broken') || titleLower.includes('not flush')) {
+                description = `The toilet is not working properly. It won't flush or is broken.`;
+            } else {
+                description = `There is a problem with the restroom that makes it hard to use or unclean.`;
+            }
+        }
+        
+        // INFRASTRUCTURE ISSUES
+        else if (titleLower.includes('crack') || titleLower.includes('hole') || titleLower.includes('damage')) {
+            if (titleLower.includes('wall') || titleLower.includes('ceiling')) {
+                description = `There are cracks or holes in the wall or ceiling. This looks bad and could be dangerous.`;
+            } else if (titleLower.includes('floor') || titleLower.includes('ground') || titleLower.includes('walkway')) {
+                description = `The floor has cracks or holes that people could trip on. Someone might fall and get hurt.`;
+            } else {
+                description = `There is damage that makes the area look bad and could be unsafe for people using it.`;
+            }
+        } else if (titleLower.includes('door') || titleLower.includes('window')) {
+            if (titleLower.includes('broken') || titleLower.includes('shatter') || titleLower.includes('glass')) {
+                description = `The door or window glass is broken. The sharp pieces could cut someone.`;
+            } else if (titleLower.includes('stuck') || titleLower.includes('won\'t open') || titleLower.includes('jammed')) {
+                description = `The door or window is stuck and won't open. This makes it hard to get in or out.`;
+            } else {
+                description = `There is a problem with the door or window that needs to be fixed.`;
+            }
+        }
+        
+        // SAFETY HAZARDS
+        else if (titleLower.includes('slip') || titleLower.includes('wet') || titleLower.includes('slippery')) {
+            description = `The floor is wet and slippery, creating a serious fall hazard for students and staff. People could slip and get seriously injured. The area needs immediate cleaning and drying, and the source of wetness needs to be fixed.`;
+        } else if (titleLower.includes('glass') || titleLower.includes('sharp') || titleLower.includes('broken')) {
+            description = `There is broken glass or sharp objects that could cut students or staff. This creates immediate injury risks and needs urgent cleanup. The area should be cordoned off until safe.`;
+        }
+        
+        // GENERIC FALLBACK
+        else {
+            description = `There is a safety or maintenance issue that needs attention. This affects the normal use of the area and could impact student and staff safety, comfort, or learning. Investigation and appropriate action are needed.`;
+        }
+        
+        // Add location context if provided
+        if (location.trim()) {
+            description = description.replace('this area', location).replace('the area', location);
+        }
+        
+        return description;
+    }
+    
+    // Type description with animation (like AI typing)
+    async function typeDescription(text) {
+        descriptionTextarea.value = '';
+        descriptionTextarea.focus();
+        
+        for (let i = 0; i < text.length; i++) {
+            descriptionTextarea.value += text[i];
+            // Random typing speed between 20-50ms for realistic effect
+            await new Promise(resolve => setTimeout(resolve, Math.random() * 30 + 20));
+        }
+    }
+});
+</script>
+{% endblock %}

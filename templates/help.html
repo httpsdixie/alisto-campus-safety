@@ -1,0 +1,312 @@
+{% extends "base.html" %}
+
+{% block title %}Help & Support{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="text-primary mb-0">
+                <i class="bi bi-question-circle me-2"></i>Help & Support
+            </h2>
+        </div>
+        
+        <div class="accordion" id="helpAccordion">
+            <div class="accordion-item border-0 shadow-sm mb-3">
+                <h2 class="accordion-header">
+                    <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#faq1">
+                        <i class="bi bi-pencil-square me-2 text-primary"></i>How do I submit a report?
+                    </button>
+                </h2>
+                <div id="faq1" class="accordion-collapse collapse show" data-bs-parent="#helpAccordion">
+                    <div class="accordion-body">
+                        <h6 class="text-primary">For Registered Users:</h6>
+                        <ol>
+                            <li>Click on <strong>"New Report"</strong> in the navigation menu</li>
+                            <li>Fill in the report title with a brief description of the issue</li>
+                            <li>Enter the specific location of the problem</li>
+                            <li>Provide a detailed description (optional but recommended)</li>
+                            <li><strong>Upload a photo as evidence</strong></li>
+                            <li>Click <strong>"Submit Report"</strong></li>
+                        </ol>
+                        <h6 class="text-primary mt-3">For Anonymous Users:</h6>
+                        <ol>
+                            <li>Visit the <strong>Anonymous Report</strong> page (no login required)</li>
+                            <li>Select your role (Student/Faculty/Staff/Visitor)</li>
+                            <li>Provide a valid email address for updates</li>
+                            <li>Fill in the same report details as above</li>
+                            <li>Submit and receive a confirmation email with your Ticket ID</li>
+                        </ol>
+                        <p class="mb-0"><strong>Note:</strong> Category and priority are now assigned by admin staff during review. You'll receive a <strong>Ticket ID</strong> after submission - save this for tracking!</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="accordion-item border-0 shadow-sm mb-3">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq2">
+                        <i class="bi bi-search me-2 text-primary"></i>How do I track my report?
+                    </button>
+                </h2>
+                <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#helpAccordion">
+                    <div class="accordion-body">
+                        <h6 class="text-primary">For Registered Users:</h6>
+                        <ul>
+                            <li><strong>Dashboard:</strong> View all your recent reports with status overview</li>
+                            <li><strong>My Reports:</strong> Access detailed list with search and filter options</li>
+                            <li><strong>Track Report:</strong> Use the "Track Report" feature and enter your Ticket ID</li>
+                            <li><strong>Real-time Updates:</strong> Check the notification bell for status changes</li>
+                        </ul>
+                        <h6 class="text-primary mt-3">For Anonymous Users:</h6>
+                        <ul>
+                            <li><strong>Track Report:</strong> Use the "Track Report" feature (available without login)</li>
+                            <li><strong>Email Updates:</strong> Receive status notifications at the email you provided</li>
+                        </ul>
+                        <p class="mb-0"><strong>Rate Limits:</strong> Both registered and anonymous users can submit up to 5 reports per 24-hour period.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="accordion-item border-0 shadow-sm mb-3">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq3">
+                        <i class="bi bi-flag me-2 text-primary"></i>What do the report statuses mean?
+                    </button>
+                </h2>
+                <div id="faq3" class="accordion-collapse collapse" data-bs-parent="#helpAccordion">
+                    <div class="accordion-body">
+                        <ul class="list-unstyled">
+                            <li class="mb-2">
+                                <span class="badge bg-warning text-dark me-2">Submitted</span>
+                                Report has been submitted and is awaiting admin review for category and priority assignment
+                            </li>
+                            <li class="mb-2">
+                                <span class="badge bg-danger me-2">Rejected</span>
+                                Report was reviewed but did not meet criteria for processing. Rejection reason will be provided.
+                            </li>
+                            <li class="mb-2">
+                                <span class="badge bg-info me-2">In Progress</span>
+                                Report has been accepted, categorized, and assigned to maintenance staff who are actively working on it
+                            </li>
+                            <li class="mb-0">
+                                <span class="badge bg-success me-2">Resolved</span>
+                                The issue has been fixed and marked complete. You can now provide feedback on the resolution!
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="accordion-item border-0 shadow-sm mb-3">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq4">
+                        <i class="bi bi-star me-2 text-primary"></i>How do I provide feedback?
+                    </button>
+                </h2>
+                <div id="faq4" class="accordion-collapse collapse" data-bs-parent="#helpAccordion">
+                    <div class="accordion-body">
+                        <p>Once your report is marked as <strong>Resolved</strong>:</p>
+                        <ol>
+                            <li>Go to the report details page from your dashboard or "My Reports"</li>
+                            <li>You'll see a feedback form at the bottom of the resolved report</li>
+                            <li>Rate your experience (1-5 stars)</li>
+                            <li>Add any comments about the resolution quality (optional)</li>
+                            <li>Confirm if the issue was actually resolved to your satisfaction</li>
+                            <li>Click "Submit Feedback"</li>
+                        </ol>
+                        <p class="mb-2"><strong>Important:</strong> You can only submit feedback once per report, so make sure your rating reflects your overall experience.</p>
+                        <p class="mb-0">Your feedback helps us improve campus safety services and is reviewed by administrators!</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="accordion-item border-0 shadow-sm mb-3">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq5">
+                        <i class="bi bi-exclamation-triangle me-2 text-primary"></i>How are reports categorized and prioritized?
+                    </button>
+                </h2>
+                <div id="faq5" class="accordion-collapse collapse" data-bs-parent="#helpAccordion">
+                    <div class="accordion-body">                        
+                        <h6 class="text-primary">Priority Levels (Assigned by Admin):</h6>
+                        <ul class="list-unstyled mb-3">
+                            <li class="mb-2">
+                                <span class="badge bg-danger me-2">High</span>
+                                Urgent safety concerns requiring immediate attention (e.g., exposed wiring, flooding, structural damage)
+                            </li>
+                            <li class="mb-2">
+                                <span class="badge bg-warning text-dark me-2">Medium</span>
+                                Issues that should be addressed soon but aren't urgent (e.g., broken fixtures, minor leaks)
+                            </li>
+                            <li class="mb-2">
+                                <span class="badge bg-info me-2">Low</span>
+                                Minor issues that don't require immediate attention (e.g., cosmetic damage, minor maintenance)
+                            </li>
+                        </ul>
+                        
+                        <p class="mb-0"><strong>Tip:</strong> Provide clear descriptions and good photo evidence to help admins accurately assess and prioritize your report.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="accordion-item border-0 shadow-sm mb-3">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq6">
+                        <i class="bi bi-camera me-2 text-primary"></i>Photo upload requirements
+                    </button>
+                </h2>
+                <div id="faq6" class="accordion-collapse collapse" data-bs-parent="#helpAccordion">
+                    <div class="accordion-body">
+                        <ul class="mb-3">
+                            <li>Maximum file size: <strong>5MB</strong></li>
+                            <li>Supported formats: <strong>JPG, JPEG, PNG, GIF, PDF</strong></li>
+                            <li>Photos are <strong>REQUIRED</strong> for all reports to ensure proper documentation</li>
+                            <li>Images are automatically compressed and optimized for faster loading</li>
+                            <li>Photos are stored securely using cloud storage (Cloudinary) when available</li>
+                            <li>Images are automatically converted to JPEG format for consistency</li>
+                        </ul>
+                        
+                        <h6 class="text-primary">Photo Tips:</h6>
+                        <ul class="mb-0">
+                            <li>Take clear, well-lit photos that show the issue clearly</li>
+                            <li>Include context in your photos (surrounding area, scale reference)</li>
+                            <li>Multiple angles can be helpful - consider taking several photos</li>
+                            <li>Ensure photos are not blurry or too dark</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="accordion-item border-0 shadow-sm mb-3">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq7">
+                        <i class="bi bi-incognito me-2 text-primary"></i>Can I report anonymously?
+                    </button>
+                </h2>
+                <div id="faq7" class="accordion-collapse collapse" data-bs-parent="#helpAccordion">
+                    <div class="accordion-body">
+                        <p class="mb-3"><strong>Yes!</strong> Alisto supports anonymous reporting for users who prefer not to create an account.</p>
+                        
+                        <h6 class="text-primary">Anonymous Reporting Features:</h6>
+                        <ul class="mb-3">
+                            <li>No account registration required</li>
+                            <li>Same report submission process as registered users</li>
+                            <li>Email notifications for status updates</li>
+                            <li>Track reports using Ticket ID</li>
+                            <li>Same 5 reports per 24-hour rate limit</li>
+                        </ul>
+                        
+                        <h6 class="text-primary">Benefits of Creating an Account:</h6>
+                        <ul class="mb-0">
+                            <li>Dashboard view of all your reports</li>
+                            <li>Advanced search and filtering options</li>
+                            <li>Real-time notifications</li>
+                            <li>Ability to provide feedback on resolved reports</li>
+                            <li>Profile management</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="accordion-item border-0 shadow-sm mb-3">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq8">
+                        <i class="bi bi-trash me-2 text-primary"></i>Can I delete my report?
+                    </button>
+                </h2>
+                <div id="faq8" class="accordion-collapse collapse" data-bs-parent="#helpAccordion">
+                    <div class="accordion-body">
+                        <p class="mb-3"><strong>Yes, but only under certain conditions:</strong></p>
+                        
+                        <ul class="mb-3">
+                            <li>You can only delete reports with <span class="badge bg-warning text-dark">Submitted</span> status</li>
+                            <li>Once a report is accepted and moves to "In Progress", it cannot be deleted</li>
+                        </ul>
+                        
+                        <p class="mb-0"><strong>To delete a report:</strong> Go to the report details page and click the "Delete Report" button. No reason is required.</p></p>
+                    </div>
+                </div>
+            </div>
+            
+
+            
+            <div class="accordion-item border-0 shadow-sm mb-3">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq10">
+                        <i class="bi bi-key me-2 text-primary"></i>I forgot my password
+                    </button>
+                </h2>
+                <div id="faq10" class="accordion-collapse collapse" data-bs-parent="#helpAccordion">
+                    <div class="accordion-body">
+                        <ol>
+                            <li>Click "Forgot Password?" on the login page</li>
+                            <li>Enter your registered email address</li>
+                            <li>Check your email for a password reset link</li>
+                            <li>Click the link and create a new password</li>
+                        </ol>
+                        <p class="mb-0"><strong>Note:</strong> The reset link expires after 1 hour. Check your spam folder if you don't receive the email.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-primary text-white py-3">
+                <h5 class="mb-0"><i class="bi bi-list-check me-2"></i>Report Categories</h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled mb-0">
+                    <li class="mb-2"><i class="bi bi-building me-2 text-primary"></i><strong>Infrastructure</strong> - Building damage, structural issues</li>
+                    <li class="mb-2"><i class="bi bi-exclamation-triangle me-2 text-danger"></i><strong>Safety Hazard</strong> - Immediate safety risks</li>
+                    <li class="mb-2"><i class="bi bi-lightning me-2 text-warning"></i><strong>Electrical</strong> - Power, lighting, outlets</li>
+                    <li class="mb-2"><i class="bi bi-droplet me-2 text-info"></i><strong>Plumbing</strong> - Water, pipes, drains</li>
+                    <li class="mb-2"><i class="bi bi-trash me-2 text-success"></i><strong>Sanitation</strong> - Cleanliness, waste</li>
+                    <li class="mb-2"><i class="bi bi-shield-lock me-2 text-secondary"></i><strong>Security</strong> - Access, locks, cameras</li>
+                    <li class="mb-0"><i class="bi bi-three-dots me-2 text-muted"></i><strong>Other</strong> - Miscellaneous issues</li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-info text-white py-3">
+                <h5 class="mb-0"><i class="bi bi-speedometer2 me-2"></i>Quick Links</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="/report/anonymous" class="btn btn-outline-primary btn-sm">
+                        <i class="bi bi-incognito me-2"></i>Anonymous Report
+                    </a>
+                    <a href="/track-report" class="btn btn-outline-info btn-sm">
+                        <i class="bi bi-search me-2"></i>Track Report
+                    </a>
+                    <a href="/register" class="btn btn-outline-success btn-sm">
+                        <i class="bi bi-person-plus me-2"></i>Create Account
+                    </a>
+                    <a href="/about" class="btn btn-outline-secondary btn-sm">
+                        <i class="bi bi-info-circle me-2"></i>About Alisto
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-warning text-dark py-3">
+                <h5 class="mb-0"><i class="bi bi-telephone me-2"></i>Contact Support</h5>
+            </div>
+            <div class="card-body">
+                <p class="mb-2">For urgent matters or technical issues:</p>
+                <p class="mb-2">
+                    <i class="bi bi-building me-2 text-primary"></i>
+                    EVSU-OC Maintenance Office
+                </p>
+                <p class="mb-3 text-muted small">
+                    <i class="bi bi-clock me-2"></i>
+                    Office Hours: Mon-Fri, 8:00 AM - 5:00 PM
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

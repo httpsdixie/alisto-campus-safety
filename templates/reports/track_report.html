@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+
+{% block title %}Track Report{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-primary text-white py-3">
+                <h5 class="mb-0">
+                    <i class="bi bi-search me-2"></i>Track Your Report
+                </h5>
+            </div>
+            <div class="card-body">
+                <form id="trackForm" method="POST" action="/track-report">
+                    <input type="text" name="ticket_id" class="form-control form-control-lg auto-search" placeholder="Enter your Ticket ID (e.g., ALT-20251130-ABC123)" required>
+                </form>
+            </div>
+        </div>
+        
+        <script>
+setTimeout(() => {
+    document.querySelectorAll('.auto-search').forEach(element => {
+        element.addEventListener('input', () => document.getElementById('trackForm').submit());
+    });
+}, 100);
+
+// Auto-refresh tracked report every 5 seconds to show live status updates
+let ticketId = null;
+
+</script>
+        </div>
+        
+        {% if report %}
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white py-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="bi bi-file-text me-2 text-primary"></i>Report Found
+                    </h5>
+                    <code class="bg-light px-2 py-1 rounded">{{ report.ticket_id }}</code>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="text-center mb-4">
+                    <div class="status-badge mb-3">
+                        {% if report.status == 'Submitted' %}
+                            <span class="badge bg-warning text-dark fs-5 px-4 py-2">
+                                <i class="bi bi-clipboard-check me-2"></i>Under Review
+                            </span>
+                        {% elif report.status == 'Rejected' %}
+                            <span class="badge bg-danger fs-5 px-4 py-2">
+                                <i class="bi bi-x-circle me-2"></i>Rejected
+                            </span>
+
+                        {% elif report.status == 'In Progress' %}
+                            <span class="badge bg-info fs-5 px-4 py-2">
+                                <i class="bi bi-arrow-repeat me-2"></i>In Progress
+                            </span>
+                        {% else %}
+                            <span class="badge bg-success fs-5 px-4 py-2">
+                                <i class="bi bi-check-circle me-2"></i>Resolved
+                            </span>
+                        {% endif %}
+                    </div>
+                    <h4>{{ report.title }}</h4>
+                </div>
+                
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <div class="bg-light p-3 rounded mb-3">
+                            <p class="mb-1 text-muted small">Location</p>
+                            <p class="mb-0 fw-bold"><i class="bi bi-geo-alt me-2"></i>{{ report.location }}</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="bg-light p-3 rounded mb-3">
+                            <p class="mb-1 text-muted small">Category</p>
+                            <p class="mb-0"><span class="badge bg-secondary">{{ report.category }}</span></p>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="bg-light p-3 rounded mb-3">
+                            <p class="mb-1 text-muted small">Priority</p>
+                            <p class="mb-0">
+                                {% if report.priority %}
+                                    {% if report.priority == 'High' %}
+                                        <span class="badge bg-danger">High</span>
+                                    {% elif report.priority == 'Medium' %}
+                                        <span class="badge bg-warning text-dark">Medium</span>
+                                    {% else %}
+                                        <span class="badge bg-info">Low</span>
+                                    {% endif %}
+                                {% else %}
+                                    <span class="badge bg-light text-dark">Not Assigned</span>
+                                {% endif %}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-light p-3 rounded mb-4">
+                    <p class="mb-2 text-muted small">Description</p>
+                    {% if report.description and report.description.strip() %}
+                        <p class="mb-0">{{ report.description }}</p>
+                    {% else %}
+                        <p class="mb-0 text-muted fst-italic">No additional description provided</p>
+                    {% endif %}
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="bg-light p-3 rounded">
+                            <p class="mb-1 text-muted small">Submitted</p>
+                            <p class="mb-0">{{ report.created_at.strftime('%b %d, %Y at %I:%M %p') }}</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="bg-light p-3 rounded">
+                            <p class="mb-1 text-muted small">Last Updated</p>
+                            <p class="mb-0">{{ report.updated_at.strftime('%b %d, %Y at %I:%M %p') }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="alert alert-info">
+            <i class="bi bi-info-circle me-2"></i>Enter your report's Ticket ID above to view its current status and details.
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

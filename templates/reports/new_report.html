@@ -1,0 +1,476 @@
+{% extends "base.html" %}
+
+{% block title %}Submit New Report{% endblock %}
+
+{% block content %}
+<!-- Loading Overlay -->
+<div id="loadingOverlay" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 9999; justify-content: center; align-items: center;">
+    <div class="text-center text-white">
+        <div class="spinner-border" role="status" style="width: 4rem; height: 4rem;">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+        <h4 class="mt-3" id="loadingTitle">Uploading your report...</h4>
+        <p id="loadingMessage">Please wait, this may take a moment.</p>
+        <small class="text-white-50" id="loadingTime"></small>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-primary text-white py-3">
+                <h5 class="mb-0">
+                    <i class="bi bi-plus-circle me-2"></i>Submit New Safety Report
+                </h5>
+            </div>
+            <div class="card-body p-4">
+                <form method="POST" action="/report/new" enctype="multipart/form-data" id="reportForm">
+                    
+                    <div class="mb-3">
+                        <label for="title" class="form-label">
+                            <i class="bi bi-card-heading me-1"></i>Report Title <span class="text-danger">*</span>
+                        </label>
+                        <input type="text" class="form-control" id="title" name="title" placeholder="Brief description of the issue" required minlength="5" maxlength="200">
+                        <small class="text-muted">5-200 characters</small>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="location" class="form-label">
+                            <i class="bi bi-geo-alt me-1"></i>Location <span class="text-danger">*</span>
+                        </label>
+                        <input type="text" class="form-control" id="location" name="location" placeholder="e.g., Building A, 2nd Floor, Room 201" required>
+                        <small class="text-muted">Be as specific as possible.</small>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="description" class="form-label">
+                            <i class="bi bi-text-paragraph me-1"></i>Description
+                        </label>
+                        <div class="mb-2">
+                            <div class="d-flex gap-2 align-items-center mb-2">
+                                <small class="text-muted flex-grow-1">Describe the issue (optional):</small>
+                                <button type="button" class="btn btn-sm btn-warning" id="autoGenerateBtn">
+                                    <i class="bi bi-magic me-1"></i>Auto-Generate
+                                </button>
+                            </div>
+                            <textarea class="form-control" id="description" name="description" rows="4" placeholder="Describe what happened, when you noticed it, and any safety concerns..."></textarea>
+                        </div>
+                        <small class="text-muted">
+                            You can type your own description or use "Auto-Generate" to create one based on your title.
+                        </small>
+                        
+
+                    </div>
+                    
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle me-2"></i>
+                        <strong>Note:</strong> Category and priority level will be assigned by our staff after reviewing your report.
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="form-label">
+                            <i class="bi bi-camera me-1"></i>Photo Evidence <span class="text-danger">*</span>
+                        </label>
+                        <div class="row g-2 mb-2">
+                            <div class="col-6">
+                                <label class="btn btn-outline-primary w-100 mb-0" for="photoCamera">
+                                    <i class="bi bi-camera-fill me-2"></i>Take Photo
+                                </label>
+                                <input type="file" class="d-none" id="photoCamera" name="photo" accept="image/*" capture="environment" required>
+                            </div>
+                            <div class="col-6">
+                                <label class="btn btn-outline-secondary w-100 mb-0" for="photoUpload">
+                                    <i class="bi bi-upload me-2"></i>Upload File
+                                </label>
+                                <input type="file" class="d-none" id="photoUpload" name="photo" accept="image/*" required>
+                            </div>
+                        </div>
+                        <small class="text-muted">Max 5MB. Supported formats: JPG, PNG, GIF - Photos are stored securely in the cloud</small>
+                        
+                        <div id="imagePreview" class="mt-3" style="display: none;">
+                            <div class="position-relative d-inline-block">
+                                <img id="previewImg" src="" class="img-fluid rounded" style="max-height: 200px;">
+                                <button type="button" class="btn btn-sm btn-danger position-absolute top-0 end-0 m-1" id="removePhotoBtn">
+                                    <i class="bi bi-x"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-warning btn-lg">
+                            <i class="bi bi-send me-2"></i>Submit Report
+                        </button>
+                        <a href="/dashboard" class="btn btn-outline-secondary btn-lg">
+                            <i class="bi bi-x me-2"></i>Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Confirmation Modal -->
+<div class="modal fade" id="submitConfirmModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-warning">
+                <h5 class="modal-title">
+                    <i class="bi bi-exclamation-triangle me-2"></i>Important Notice
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-3"><strong>Once you submit this report, you will NOT be able to edit it.</strong></p>
+                <p class="text-muted mb-0">Please review all the information carefully before submitting. Your report will be sent to the maintenance team for review.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    Go Back & Review
+                </button>
+                <button type="button" class="btn btn-warning" id="confirmSubmitBtn">
+                    <i class="bi bi-check-circle me-2"></i>Submit Report
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let reportForm = null;
+let confirmModal = null;
+
+document.addEventListener('DOMContentLoaded', function() {
+    reportForm = document.getElementById('reportForm');
+    confirmModal = new bootstrap.Modal(document.getElementById('submitConfirmModal'));
+    
+    // Intercept form submission
+    reportForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        // Check if photo is provided
+        const photoCamera = document.getElementById('photoCamera');
+        const photoUpload = document.getElementById('photoUpload');
+        const hasPhoto = (photoCamera.files && photoCamera.files.length > 0) || 
+                        (photoUpload.files && photoUpload.files.length > 0);
+        
+        if (!hasPhoto) {
+            alert('Photo evidence is required for all reports. Please take a photo or upload an image.');
+            return false;
+        }
+        
+        confirmModal.show();
+    });
+    
+    // Handle confirm button click
+    document.getElementById('confirmSubmitBtn').addEventListener('click', function() {
+        confirmModal.hide();
+        
+        // Check if there's a photo attached
+        const photoCamera = document.getElementById('photoCamera');
+        const photoUpload = document.getElementById('photoUpload');
+        const hasPhoto = (photoCamera.files && photoCamera.files.length > 0) || 
+                        (photoUpload.files && photoUpload.files.length > 0);
+        
+        // Show loading overlay with appropriate message
+        const loadingOverlay = document.getElementById('loadingOverlay');
+        const loadingTitle = document.getElementById('loadingTitle');
+        const loadingMessage = document.getElementById('loadingMessage');
+        const loadingTime = document.getElementById('loadingTime');
+        
+        if (hasPhoto) {
+            loadingTitle.textContent = 'Uploading your report with photo...';
+            loadingMessage.textContent = 'Compressing and uploading image to cloud storage.';
+            loadingTime.textContent = 'This may take 5-15 seconds depending on image size and internet speed.';
+        } else {
+            loadingTitle.textContent = 'Submitting your report...';
+            loadingMessage.textContent = 'Saving report to database.';
+            loadingTime.textContent = 'This should only take a moment (~1 second).';
+        }
+        
+        loadingOverlay.style.display = 'flex';
+        reportForm.submit();
+    });
+    
+    // Handle both camera and upload inputs
+    document.getElementById('photoCamera').addEventListener('change', handlePhotoChange);
+    document.getElementById('photoUpload').addEventListener('change', handlePhotoChange);
+    
+    document.getElementById('removePhotoBtn').addEventListener('click', function() {
+        document.getElementById('photoCamera').value = '';
+        document.getElementById('photoUpload').value = '';
+        document.getElementById('imagePreview').style.display = 'none';
+        document.getElementById('previewImg').src = '';
+    });
+});
+
+function handlePhotoChange(e) {
+    const file = e.target.files[0];
+    if (file) {
+        // Sync the file to the form (use camera input as primary)
+        const cameraInput = document.getElementById('photoCamera');
+        const uploadInput = document.getElementById('photoUpload');
+        
+        if (e.target.id === 'photoUpload') {
+            // Copy from upload to camera input
+            cameraInput.files = uploadInput.files;
+        }
+        
+        showImagePreview(file);
+    }
+}
+
+function showImagePreview(file) {
+    const preview = document.getElementById('imagePreview');
+    const previewImg = document.getElementById('previewImg');
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        previewImg.src = e.target.result;
+        preview.style.display = 'block';
+    };
+    reader.readAsDataURL(file);
+}
+
+// Auto-Generate Description Feature
+document.addEventListener('DOMContentLoaded', function() {
+    const autoGenerateBtn = document.getElementById('autoGenerateBtn');
+    const titleInput = document.getElementById('title');
+    const locationInput = document.getElementById('location');
+    const descriptionTextarea = document.getElementById('description');
+    
+    // Auto-generate description
+    autoGenerateBtn.addEventListener('click', async function() {
+        const title = titleInput.value.trim();
+        const location = locationInput.value.trim();
+        
+        if (!title) {
+            showToast('Please enter a title first', 'warning');
+            titleInput.focus();
+            return;
+        }
+        
+        // Show loading state
+        const originalText = autoGenerateBtn.innerHTML;
+        autoGenerateBtn.innerHTML = '<i class="bi bi-hourglass-split me-1"></i>Generating...';
+        autoGenerateBtn.disabled = true;
+        
+        try {
+            const generatedDescription = await generateDescription(title, location);
+            
+            // Type the description with animation
+            await typeDescription(generatedDescription);
+            
+
+            
+            showToast('Description generated! You can edit it as needed.', 'success');
+            
+        } catch (error) {
+            console.error('Error generating description:', error);
+            showToast('Could not generate description. Please try again.', 'danger');
+        } finally {
+            // Reset button
+            autoGenerateBtn.innerHTML = originalText;
+            autoGenerateBtn.disabled = false;
+        }
+    });
+    
+    // Generate description based on title and location
+    async function generateDescription(title, location) {
+        const titleLower = title.toLowerCase();
+        const locationText = location.trim() ? location : 'this area';
+        
+        let description = '';
+        
+        // ELECTRICAL ISSUES
+        if (titleLower.includes('light') || titleLower.includes('bulb') || titleLower.includes('lighting')) {
+            if (titleLower.includes('broken') || titleLower.includes('not working') || titleLower.includes('out')) {
+                description = `The lighting is completely out, making the area dark and unsafe. Students and staff cannot see properly, which creates safety risks. This needs immediate repair to restore proper visibility.`;
+            } else if (titleLower.includes('flicker') || titleLower.includes('dim')) {
+                description = `The lights are flickering or very dim, causing eye strain and making it difficult to read or work. This affects learning and could cause headaches. The lighting system needs repair.`;
+            } else {
+                description = `There is a problem with the lighting that affects visibility and safety. The area needs proper lighting for students and staff to use it safely.`;
+            }
+        } else if (titleLower.includes('outlet') || titleLower.includes('power') || titleLower.includes('electrical') || titleLower.includes('socket')) {
+            if (titleLower.includes('spark') || titleLower.includes('burning') || titleLower.includes('smoke')) {
+                description = `The electrical outlet is sparking or has a burning smell, which is extremely dangerous. This could cause a fire or electrocution. The area should be evacuated and power shut off immediately.`;
+            } else if (titleLower.includes('loose') || titleLower.includes('hanging')) {
+                description = `The electrical outlet or wiring is loose and hanging, creating a shock hazard. Students could accidentally touch exposed wires. This needs immediate electrical repair.`;
+            } else {
+                description = `The electrical outlet is not working, preventing students and staff from using necessary equipment. This affects classroom activities and needs electrical repair.`;
+            }
+        }
+        
+        // PLUMBING ISSUES
+        else if (titleLower.includes('leak') || titleLower.includes('water') || titleLower.includes('drip') || titleLower.includes('flooding')) {
+            if (titleLower.includes('ceiling') || titleLower.includes('roof')) {
+                description = `Water is leaking from the ceiling, creating puddles on the floor and potential electrical hazards. This could damage equipment and create slip hazards. The roof or plumbing above needs immediate repair.`;
+            } else if (titleLower.includes('pipe') || titleLower.includes('wall')) {
+                description = `There is a water leak from pipes in the wall, causing water damage and potential mold growth. This affects the building structure and air quality. Plumbing repair is urgently needed.`;
+            } else if (titleLower.includes('flood') || titleLower.includes('overflow')) {
+                description = `Water is flooding the area, making it unusable and creating serious slip hazards. This could damage equipment and create health hazards. Emergency plumbing repair is needed.`;
+            } else {
+                description = `There is a water leak creating puddles and slip hazards. This affects the safe use of the area and could cause injuries. Plumbing repair is needed to stop the leak.`;
+            }
+        } else if (titleLower.includes('toilet') || titleLower.includes('restroom') || titleLower.includes('bathroom')) {
+            if (titleLower.includes('clog') || titleLower.includes('overflow') || titleLower.includes('backup')) {
+                description = `The toilet is clogged and overflowing, creating unsanitary conditions and bad odors. This affects student health and hygiene. The restroom needs immediate plumbing attention.`;
+            } else if (titleLower.includes('broken') || titleLower.includes('not flush')) {
+                description = `The toilet is not flushing properly, making the restroom unusable. This reduces available facilities for students and affects hygiene. Plumbing repair is needed.`;
+            } else {
+                description = `There is a problem with the restroom facilities that affects student hygiene and comfort. The restroom needs maintenance to ensure proper sanitation.`;
+            }
+        } else if (titleLower.includes('sink') || titleLower.includes('faucet') || titleLower.includes('tap')) {
+            if (titleLower.includes('no water') || titleLower.includes('not working')) {
+                description = `The sink/faucet has no water, preventing proper handwashing and hygiene. This affects health standards and student wellness. Water supply needs to be restored.`;
+            } else if (titleLower.includes('leak') || titleLower.includes('drip')) {
+                description = `The sink/faucet is leaking constantly, wasting water and creating puddles. This could cause slip hazards and water damage. Plumbing repair is needed.`;
+            } else {
+                description = `There is a problem with the sink/faucet that affects hygiene and water access. Students need working water facilities for health and safety.`;
+            }
+        }
+        
+        // INFRASTRUCTURE ISSUES
+        else if (titleLower.includes('crack') || titleLower.includes('hole') || titleLower.includes('damage')) {
+            if (titleLower.includes('wall') || titleLower.includes('ceiling')) {
+                description = `There are cracks or holes in the wall/ceiling that could indicate structural problems. This may pose safety risks and affects the building's integrity. Structural inspection and repair are needed.`;
+            } else if (titleLower.includes('floor') || titleLower.includes('ground') || titleLower.includes('walkway')) {
+                description = `The floor has cracks or holes that create trip hazards for students and staff. People could fall and get injured walking through this area. Floor repair is needed for safety.`;
+            } else {
+                description = `There is structural damage that affects the safety and appearance of the area. This needs inspection and repair to ensure student and staff safety.`;
+            }
+        } else if (titleLower.includes('door') || titleLower.includes('window')) {
+            if (titleLower.includes('broken') || titleLower.includes('shatter') || titleLower.includes('glass')) {
+                description = `The door/window glass is broken, creating sharp edges that could cut students or staff. This also affects security and weather protection. Immediate glass replacement is needed.`;
+            } else if (titleLower.includes('stuck') || titleLower.includes('won\'t open') || titleLower.includes('jammed')) {
+                description = `The door/window is stuck and cannot be opened, affecting emergency evacuation routes and ventilation. This could be dangerous in emergencies. Repair is needed immediately.`;
+            } else if (titleLower.includes('lock') || titleLower.includes('handle')) {
+                description = `The door lock or handle is broken, affecting security and access control. This could allow unauthorized entry or trap people inside. Lock repair is needed for safety.`;
+            } else {
+                description = `There is a problem with the door/window that affects security, access, or safety. This needs repair to ensure proper building function.`;
+            }
+        }
+        
+        // SAFETY HAZARDS
+        else if (titleLower.includes('slip') || titleLower.includes('wet') || titleLower.includes('slippery')) {
+            description = `The floor is wet and slippery, creating a serious fall hazard for students and staff. People could slip and get seriously injured. The area needs immediate cleaning and drying, and the source of wetness needs to be fixed.`;
+        } else if (titleLower.includes('glass') || titleLower.includes('sharp') || titleLower.includes('broken')) {
+            description = `There is broken glass or sharp objects that could cut students or staff. This creates immediate injury risks and needs urgent cleanup. The area should be cordoned off until safe.`;
+        } else if (titleLower.includes('loose') || titleLower.includes('unstable') || titleLower.includes('wobbly')) {
+            description = `There is loose or unstable equipment/furniture that could fall and injure someone. This creates safety risks for students and staff. The items need to be secured or removed immediately.`;
+        }
+        
+        // HVAC AND COMFORT
+        else if (titleLower.includes('hot') || titleLower.includes('cold') || titleLower.includes('temperature')) {
+            if (titleLower.includes('too hot') || titleLower.includes('overheating')) {
+                description = `The area is too hot, making it uncomfortable and potentially dangerous for students and staff. This affects learning and could cause heat-related health issues. HVAC repair is needed.`;
+            } else if (titleLower.includes('too cold') || titleLower.includes('freezing')) {
+                description = `The area is too cold, making it uncomfortable for learning and activities. Students and staff cannot focus properly in cold conditions. Heating system repair is needed.`;
+            } else {
+                description = `There is a temperature control problem that affects comfort and learning conditions. The HVAC system needs adjustment or repair.`;
+            }
+        } else if (titleLower.includes('air') || titleLower.includes('ventilation') || titleLower.includes('stuffy')) {
+            description = `There is poor air circulation or ventilation, making the area stuffy and uncomfortable. This affects air quality and student concentration. Ventilation system needs attention.`;
+        }
+        
+        // CLEANLINESS AND SANITATION
+        else if (titleLower.includes('dirty') || titleLower.includes('mess') || titleLower.includes('unclean')) {
+            description = `The area is dirty and needs thorough cleaning. This affects hygiene standards and creates an unpleasant learning environment. Regular cleaning and maintenance are needed.`;
+        } else if (titleLower.includes('trash') || titleLower.includes('garbage') || titleLower.includes('litter')) {
+            if (titleLower.includes('overflow') || titleLower.includes('full')) {
+                description = `The trash bins are overflowing, creating unsanitary conditions and bad odors. This attracts pests and affects the learning environment. Immediate trash removal is needed.`;
+            } else {
+                description = `There is trash or litter that needs cleanup. This affects the appearance and hygiene of the area. Regular cleaning service is needed.`;
+            }
+        } else if (titleLower.includes('smell') || titleLower.includes('odor') || titleLower.includes('stink')) {
+            description = `There is a bad smell or odor that makes the area unpleasant and potentially unhealthy. This affects student comfort and could indicate hygiene or ventilation problems. Investigation and cleaning are needed.`;
+        } else if (titleLower.includes('pest') || titleLower.includes('bug') || titleLower.includes('rodent') || titleLower.includes('mouse') || titleLower.includes('rat')) {
+            description = `There are pests (insects/rodents) that create health hazards and disrupt learning. This indicates sanitation problems and needs immediate pest control and cleaning.`;
+        }
+        
+        // SECURITY ISSUES
+        else if (titleLower.includes('lock') || titleLower.includes('security') || titleLower.includes('access')) {
+            description = `There is a security problem with locks or access control that could allow unauthorized entry. This affects student and staff safety. Security system repair is needed immediately.`;
+        } else if (titleLower.includes('vandalism') || titleLower.includes('graffiti') || titleLower.includes('damage')) {
+            description = `There is vandalism or intentional damage that affects the appearance and function of the area. This needs cleanup and repair, and security measures may need to be increased.`;
+        }
+        
+        // TECHNOLOGY AND EQUIPMENT
+        else if (titleLower.includes('computer') || titleLower.includes('projector') || titleLower.includes('screen') || titleLower.includes('equipment')) {
+            description = `The classroom technology/equipment is not working properly, affecting teaching and learning activities. Students cannot participate fully in lessons. Technical repair or replacement is needed.`;
+        } else if (titleLower.includes('internet') || titleLower.includes('wifi') || titleLower.includes('network')) {
+            description = `There are internet/network connectivity problems that prevent students from accessing online resources and completing digital assignments. IT support is needed to restore connectivity.`;
+        }
+        
+        // OUTDOOR AND CAMPUS GROUNDS
+        else if (titleLower.includes('gym') || titleLower.includes('sports') || titleLower.includes('court') || titleLower.includes('field')) {
+            description = `The sports/gym equipment or facility is damaged or unsafe, creating injury risks for students during physical education or recreational activities. Safety inspection and repair are needed immediately.`;
+        } else if (titleLower.includes('sidewalk') || titleLower.includes('walkway') || titleLower.includes('path') || titleLower.includes('stairs')) {
+            description = `The walkway/stairs have problems that create trip hazards for students and faculty. This affects safe movement around campus and needs repair to prevent injuries.`;
+        } else if (titleLower.includes('parking') || titleLower.includes('lot')) {
+            description = `There is a problem in the parking area that affects vehicle safety and access. This could impact students, faculty, and visitor access to the campus.`;
+        } else if (titleLower.includes('bench') || titleLower.includes('table') || titleLower.includes('outdoor furniture')) {
+            description = `The outdoor furniture is damaged or unsafe, affecting student comfort and campus aesthetics. This needs repair or replacement for proper campus facilities.`;
+        }
+        
+        // ACCESSIBILITY ISSUES
+        else if (titleLower.includes('ramp') || titleLower.includes('elevator') || titleLower.includes('accessibility')) {
+            description = `There is an accessibility problem that prevents students or staff with disabilities from using the area safely. This violates accessibility standards and needs immediate attention.`;
+        }
+        
+        // NOISE ISSUES
+        else if (titleLower.includes('noise') || titleLower.includes('loud') || titleLower.includes('sound')) {
+            description = `There is excessive noise that disrupts learning and concentration. Students cannot focus on their studies with this distraction. The noise source needs to be identified and controlled.`;
+        }
+        
+        // GENERIC SAFETY ISSUES
+        else {
+            description = `There is a safety or maintenance issue that needs attention. This affects the normal use of the area and could impact student and staff safety, comfort, or learning. Investigation and appropriate action are needed.`;
+        }
+        
+        // Add location context if provided
+        if (location.trim()) {
+            description = description.replace('this area', location).replace('the area', location);
+        }
+        
+        return description;
+    }
+    
+    // Type description with animation (like AI typing)
+    async function typeDescription(text) {
+        descriptionTextarea.value = '';
+        descriptionTextarea.focus();
+        
+        for (let i = 0; i < text.length; i++) {
+            descriptionTextarea.value += text[i];
+            // Random typing speed between 20-50ms for realistic effect
+            await new Promise(resolve => setTimeout(resolve, Math.random() * 30 + 20));
+        }
+    }
+});
+
+// Show toast notification
+function showToast(message, type = 'info') {
+    // Create toast element
+    const toast = document.createElement('div');
+    toast.className = `alert alert-${type} alert-dismissible fade show position-fixed`;
+    toast.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+    toast.innerHTML = `
+        ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+    
+    document.body.appendChild(toast);
+    
+    // Auto-remove after 3 seconds
+    setTimeout(() => {
+        if (toast.parentNode) {
+            toast.parentNode.removeChild(toast);
+        }
+    }, 3000);
+}
+</script>
+{% endblock %}

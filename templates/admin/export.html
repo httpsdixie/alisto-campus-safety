@@ -1,0 +1,193 @@
+{% extends "base.html" %}
+
+{% block title %}Export Reports{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="text-primary mb-1">
+            <i class="bi bi-download me-2"></i>Export Reports
+        </h2>
+        <p class="text-muted mb-0">Generate consolidated reports for university maintenance tracking</p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white py-3">
+                <h5 class="mb-0"><i class="bi bi-file-earmark-spreadsheet me-2 text-success"></i>CSV Export</h5>
+            </div>
+            <div class="card-body">
+                <p class="text-muted mb-4">Export detailed report data in CSV format for analysis in Excel or other spreadsheet applications.</p>
+                
+                <form method="POST" action="/admin/export/csv" class="mb-3">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="csv_period" class="form-label">Time Period</label>
+                            <select name="period" id="csv_period" class="form-select" required>
+                                <option value="">Select Period</option>
+                                <option value="weekly">Last 7 Days</option>
+                                <option value="monthly">Last 30 Days</option>
+                                <option value="quarterly">Last 90 Days</option>
+                                <option value="yearly">Last 365 Days</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 d-flex align-items-end">
+                            <button type="submit" class="btn btn-success">
+                                <i class="bi bi-download me-2"></i>Download CSV
+                            </button>
+                        </div>
+                    </div>
+                </form>
+                
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle me-2"></i>
+                    <strong>CSV includes:</strong> Key metrics, category breakdown, and essential report details in a clean, simple format.
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white py-3">
+                <h5 class="mb-0"><i class="bi bi-info-circle me-2 text-primary"></i>Export Information</h5>
+            </div>
+            <div class="card-body">
+                <h6 class="mb-3">Available Formats</h6>
+                <div class="mb-3">
+                    <div class="d-flex align-items-center mb-2">
+                        <i class="bi bi-file-earmark-spreadsheet text-success me-2 fs-5"></i>
+                        <div>
+                            <strong>CSV Format</strong>
+                            <small class="text-muted d-block">Detailed data for analysis</small>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center">
+                        <i class="bi bi-file-earmark-pdf text-danger me-2 fs-5"></i>
+                        <div>
+                            <strong>PDF Format</strong>
+                            <small class="text-muted d-block">Formatted report for printing</small>
+                        </div>
+                    </div>
+                </div>
+                
+                <h6 class="mb-3">Time Periods</h6>
+                <ul class="list-unstyled small text-muted">
+                    <li><i class="bi bi-calendar-week me-2"></i>Weekly: Last 7 days</li>
+                    <li><i class="bi bi-calendar-month me-2"></i>Monthly: Last 30 days</li>
+                    <li><i class="bi bi-calendar3 me-2"></i>Quarterly: Last 90 days</li>
+                    <li><i class="bi bi-calendar-year me-2"></i>Yearly: Last 365 days</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white py-3">
+                <h5 class="mb-0"><i class="bi bi-file-earmark-pdf me-2 text-danger"></i>PDF Export</h5>
+            </div>
+            <div class="card-body">
+                <p class="text-muted mb-4">Export formatted reports in PDF format for official documentation and presentations.</p>
+                
+                <form method="POST" action="/admin/export/pdf" class="mb-3">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="pdf_period" class="form-label">Time Period</label>
+                            <select name="period" id="pdf_period" class="form-select" required>
+                                <option value="">Select Period</option>
+                                <option value="weekly">Last 7 Days</option>
+                                <option value="monthly">Last 30 Days</option>
+                                <option value="quarterly">Last 90 Days</option>
+                                <option value="yearly">Last 365 Days</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 d-flex align-items-end">
+                            <button type="submit" class="btn btn-danger">
+                                <i class="bi bi-download me-2"></i>Download PDF
+                            </button>
+                        </div>
+                    </div>
+                </form>
+                
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle me-2"></i>
+                    <strong>PDF includes:</strong> Landscape dashboard-style layout with key metrics, side-by-side category/priority breakdown, and detailed reports table.
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white py-3">
+                <h5 class="mb-0"><i class="bi bi-shield-check me-2 text-warning"></i>Access Control</h5>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-warning mb-3">
+                    <i class="bi bi-exclamation-triangle me-2"></i>
+                    <strong>Admin Access Only</strong>
+                </div>
+                
+                <p class="small text-muted mb-3">
+                    Report export functionality is available to:
+                </p>
+                
+                <ul class="list-unstyled small">
+                    <li class="mb-2">
+                        <i class="bi bi-shield-fill text-danger me-2"></i>
+                        <strong>Super Admins</strong> - Full access
+                    </li>
+                    <li class="mb-2">
+                        <i class="bi bi-shield text-warning me-2"></i>
+                        <strong>Regular Admins</strong> - Full access
+                    </li>
+                </ul>
+                
+                <div class="mt-3 pt-3 border-top">
+                    <small class="text-muted">
+                        <i class="bi bi-info-circle me-1"></i>
+                        Exports contain sensitive data and should be handled according to university data protection policies.
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="mt-4">
+    <div class="card border-0 shadow-sm">
+        <div class="card-body">
+            <h6 class="mb-3"><i class="bi bi-list-check me-2 text-primary"></i>Export Data Fields</h6>
+            <div class="row">
+                <div class="col-md-6">
+                    <h6 class="small text-muted mb-2">Key Metrics</h6>
+                    <ul class="list-unstyled small">
+                        <li>• Total Reports</li>
+                        <li>• Resolved Reports</li>
+                        <li>• Outstanding Issues</li>
+                        <li>• Average Resolution Time</li>
+                    </ul>
+                </div>
+                <div class="col-md-6">
+                    <h6 class="small text-muted mb-2">Report Details</h6>
+                    <ul class="list-unstyled small">
+                        <li>• Date & Title</li>
+                        <li>• Location & Category</li>
+                        <li>• Priority & Status</li>
+                        <li>• Assigned Staff</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="alert alert-success mt-3">
+                <i class="bi bi-check-circle me-2"></i>
+                <strong>Simplified Format:</strong> Clean, dashboard-style reports with essential information only. Perfect for quick analysis and presentations.
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

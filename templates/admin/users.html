@@ -1,0 +1,212 @@
+{% extends "base.html" %}
+
+{% block title %}User Management{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h2 class="text-primary mb-1">
+            <i class="bi bi-people me-2"></i>User Management
+        </h2>
+        <p class="text-muted mb-0">
+            {% if current_user.is_super_admin %}
+                Manage registered users and admin privileges
+            {% else %}
+                Manage user accounts (activate/deactivate)
+            {% endif %}
+        </p>
+    </div>
+</div>
+
+{% if not current_user.is_super_admin %}
+<div class="alert alert-info mb-4" role="alert">
+    <i class="bi bi-info-circle me-2"></i>
+    <strong>Limited Access:</strong> Contact a Super Admin for admin privilege changes.
+</div>
+{% endif %}
+
+<div class="mb-3">
+    <div class="btn-group" role="group">
+        <a href="/admin/users?category=all" class="btn btn-outline-primary {% if category == 'all' %}active{% endif %}">
+            <i class="bi bi-person-lines-fill me-1"></i>All Users
+        </a>
+        <a href="/admin/users?category=students" class="btn btn-outline-info {% if category == 'students' %}active{% endif %}">
+            <i class="bi bi-person-badge me-1"></i>Students
+        </a>
+        <a href="/admin/users?category=faculty" class="btn btn-outline-primary {% if category == 'faculty' %}active{% endif %}">
+            <i class="bi bi-person me-1"></i>Faculty
+        </a>
+        <a href="/admin/users?category=admin" class="btn btn-outline-warning {% if category == 'admin' %}active{% endif %}">
+            <i class="bi bi-shield-check me-1"></i>Admins
+        </a>
+        <a href="/admin/users?category=deactivated" class="btn btn-outline-danger {% if category == 'deactivated' %}active{% endif %}">
+            <i class="bi bi-person-x me-1"></i>Deactivated
+        </a>
+        <a href="/admin/anonymous-blocks" class="btn btn-outline-dark {% if category == 'banned_emails' %}active{% endif %}">
+            <i class="bi bi-ban me-1"></i>Banned Emails
+        </a>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+        {% if users %}
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>ID</th>
+                            <th>Full Name</th>
+                            <th>Username</th>
+                            <th>Type</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                            <th>Status</th>
+                            <th>Notifications</th>
+                            <th>Registered</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for user in users %}
+                        <tr>
+                            <td><code>{{ user.student_id }}</code></td>
+                            <td>{{ user.full_name }}</td>
+                            <td>@{{ user.username }}</td>
+                            <td><span class="badge {% if user.user_type == 'Faculty' %}bg-primary{% else %}bg-info{% endif %}">{{ user.user_type }}</span></td>
+                            <td>{{ user.email }}</td>
+                            <td>
+                                {% if user.is_super_admin %}
+                                    <span class="badge bg-danger">Super Admin</span>
+                                {% elif user.is_admin %}
+                                    <span class="badge bg-warning text-dark">Admin</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">User</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if user.is_active %}
+                                    <span class="badge bg-success">Active</span>
+                                {% else %}
+                                    <span class="badge bg-danger">Inactive</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if user_notifications[user.id] > 0 %}
+                                    <span class="badge bg-danger rounded-pill">
+                                        <i class="bi bi-bell-fill me-1"></i>{{ user_notifications[user.id] }}
+                                    </span>
+                                {% else %}
+                                    <span class="text-muted small">None</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ user.created_at.strftime('%b %d, %Y') }}</td>
+                            <td>
+                                {% if user.id != current_user.id and not user.is_super_admin %}
+                                    <div class="btn-group btn-group-sm">
+                                        <!-- All admins can activate/deactivate users -->
+                                        <form method="POST" action="/admin/user/{{ user.id }}/toggle-status" class="d-inline">
+                                            {% if user.is_active %}
+                                                <button type="submit" class="btn btn-outline-danger" onclick="return confirm('Are you sure you want to deactivate this user?')" title="Deactivate User">
+                                                    <i class="bi bi-person-x"></i>
+                                                </button>
+                                            {% else %}
+                                                <button type="submit" class="btn btn-outline-success" title="Activate User">
+                                                    <i class="bi bi-person-check"></i>
+                                                </button>
+                                            {% endif %}
+                                        </form>
+                                        
+                                        <!-- Only super admins can manage admin privileges -->
+                                        {% if current_user.is_super_admin %}
+                                        <form method="POST" action="/admin/user/{{ user.id }}/toggle-admin" class="d-inline">
+                                            {% if user.is_admin %}
+                                                <button type="submit" class="btn btn-outline-secondary" onclick="return confirm('Remove admin privileges from this user?')" title="Remove Admin">
+                                                    <i class="bi bi-shield-minus"></i>
+                                                </button>
+                                            {% else %}
+                                                <button type="submit" class="btn btn-outline-warning" onclick="return confirm('Grant admin privileges to this user?')" title="Make Admin">
+                                                    <i class="bi bi-shield-plus"></i>
+                                                </button>
+                                            {% endif %}
+                                        </form>
+                                        {% endif %}
+                                    </div>
+                                {% elif user.is_super_admin %}
+                                    <button type="button" class="btn btn-outline-secondary" disabled title="Protected Super Admin Account">
+                                        <i class="bi bi-lock-fill"></i>
+                                    </button>
+                                {% else %}
+                                    <span class="text-muted small">Current user</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            {% if total_pages > 1 %}
+            <nav class="p-3">
+                <ul class="pagination justify-content-center mb-0">
+                    {% if page > 1 %}
+                        <li class="page-item">
+                            <a class="page-link" href="/admin/users?page={{ page - 1 }}&category={{ category }}">Previous</a>
+                        </li>
+                    {% endif %}
+                    
+                    {% for p in range(1, total_pages + 1) %}
+                        <li class="page-item {% if p == page %}active{% endif %}">
+                            <a class="page-link" href="/admin/users?page={{ p }}&category={{ category }}">{{ p }}</a>
+                        </li>
+                    {% endfor %}
+                    
+                    {% if page < total_pages %}
+                        <li class="page-item">
+                            <a class="page-link" href="/admin/users?page={{ page + 1 }}&category={{ category }}">Next</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+        {% else %}
+            <div class="text-center py-5">
+                <i class="bi bi-people display-4 text-muted"></i>
+                <p class="text-muted mt-3">No users registered yet.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="mt-4">
+    <div class="card border-0 shadow-sm">
+        <div class="card-body">
+            <h6 class="mb-3"><i class="bi bi-info-circle me-2 text-primary"></i>Actions Legend</h6>
+            <div class="row">
+                <div class="{% if current_user.is_super_admin %}col-md-6{% else %}col-md-12{% endif %}">
+                    <p class="mb-2">
+                        <button class="btn btn-sm btn-outline-danger me-2" disabled><i class="bi bi-person-x"></i></button>
+                        Deactivate user account
+                    </p>
+                    <p class="mb-2">
+                        <button class="btn btn-sm btn-outline-success me-2" disabled><i class="bi bi-person-check"></i></button>
+                        Activate user account
+                    </p>
+                </div>
+                {% if current_user.is_super_admin %}
+                <div class="col-md-6">
+                    <p class="mb-2">
+                        <button class="btn btn-sm btn-outline-warning me-2" disabled><i class="bi bi-shield-plus"></i></button>
+                        Grant admin privileges
+                    </p>
+                    <p class="mb-0">
+                        <button class="btn btn-sm btn-outline-secondary me-2" disabled><i class="bi bi-shield-minus"></i></button>
+                        Remove admin privileges
+                    </p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

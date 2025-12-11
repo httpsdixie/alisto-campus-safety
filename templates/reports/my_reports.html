@@ -1,0 +1,227 @@
+{% extends "base.html" %}
+
+{% block title %}My Reports{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="text-primary mb-1">
+            <i class="bi bi-file-text me-2"></i>My Reports
+        </h2>
+        <p class="text-muted mb-0">View and manage your submitted reports</p>
+    </div>
+    <a href="/report/new" class="btn btn-warning">
+        <i class="bi bi-plus-circle me-2"></i>New Report
+    </a>
+</div>
+
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body">
+        <form id="searchForm" method="GET" action="/my-reports" class="row g-2">
+            <div class="col-12">
+                <input type="text" class="form-control auto-search" name="keyword" placeholder="🔍 Search reports..." value="{{ keyword }}">
+            </div>
+            <div class="col-6 col-md-3">
+                <select class="form-select auto-search" name="category">
+                    <option value="">📁 Category</option>
+                    <option value="Infrastructure" {% if category == 'Infrastructure' %}selected{% endif %}>Infrastructure</option>
+                    <option value="Safety Hazard" {% if category == 'Safety Hazard' %}selected{% endif %}>Safety Hazard</option>
+                    <option value="Electrical" {% if category == 'Electrical' %}selected{% endif %}>Electrical</option>
+                    <option value="Plumbing" {% if category == 'Plumbing' %}selected{% endif %}>Plumbing</option>
+                    <option value="Sanitation" {% if category == 'Sanitation' %}selected{% endif %}>Sanitation</option>
+                    <option value="Security" {% if category == 'Security' %}selected{% endif %}>Security</option>
+                    <option value="Other" {% if category == 'Other' %}selected{% endif %}>Other</option>
+                </select>
+            </div>
+            <div class="col-6 col-md-3">
+                <select class="form-select auto-search" name="status">
+                    <option value="">📊 Status</option>
+                    <option value="Submitted" {% if status == 'Submitted' %}selected{% endif %}>Under Review</option>
+                    <option value="Rejected" {% if status == 'Rejected' %}selected{% endif %}>Rejected</option>
+
+                    <option value="In Progress" {% if status == 'In Progress' %}selected{% endif %}>In Progress</option>
+                    <option value="Resolved" {% if status == 'Resolved' %}selected{% endif %}>Resolved</option>
+                </select>
+            </div>
+            <div class="col-6 col-md-3">
+                <select class="form-select auto-search" name="priority">
+                    <option value="">⚠️ Priority</option>
+                    <option value="Low" {% if priority == 'Low' %}selected{% endif %}>Low</option>
+                    <option value="Medium" {% if priority == 'Medium' %}selected{% endif %}>Medium</option>
+                    <option value="High" {% if priority == 'High' %}selected{% endif %}>High</option>
+                </select>
+            </div>
+            <div class="col-6 col-md-3">
+                <select class="form-select auto-search" name="sort_by">
+                    <option value="newest" {% if sort_by == 'newest' %}selected{% endif %}>🕐 Newest</option>
+                    <option value="oldest" {% if sort_by == 'oldest' %}selected{% endif %}>🕐 Oldest</option>
+                    <option value="priority_high" {% if sort_by == 'priority_high' %}selected{% endif %}>⬆️ High Priority</option>
+                    <option value="priority_low" {% if sort_by == 'priority_low' %}selected{% endif %}>⬇️ Low Priority</option>
+                </select>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+setTimeout(() => {
+    document.querySelectorAll('.auto-search').forEach(element => {
+        element.addEventListener('input', () => document.getElementById('searchForm').submit());
+        element.addEventListener('change', () => document.getElementById('searchForm').submit());
+    });
+}, 100);
+</script>
+
+{% if reports %}
+    <!-- Mobile Card View (visible on small screens) -->
+    <div class="d-md-none">
+        {% for report in reports %}
+        <div class="card border-0 shadow-sm mb-3">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <code class="text-primary">{{ report.ticket_id }}</code>
+                    <div>
+                        {% if report.priority == 'High' %}
+                            <span class="badge bg-danger">High</span>
+                        {% elif report.priority == 'Medium' %}
+                            <span class="badge bg-warning text-dark">Medium</span>
+                        {% else %}
+                            <span class="badge bg-info">Low</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <h6 class="mb-2">{{ report.title }}</h6>
+                <p class="text-muted small mb-2">
+                    <i class="bi bi-geo-alt"></i> {{ report.location }}
+                </p>
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    {% if report.category %}
+                        <span class="badge bg-secondary">{{ report.category }}</span>
+                    {% else %}
+                        <span class="badge bg-light text-dark">Category Not Assigned</span>
+                    {% endif %}
+                    {% if report.status == 'Submitted' %}
+                        <span class="badge bg-warning text-dark">Under Review</span>
+                    {% elif report.status == 'Rejected' %}
+                        <span class="badge bg-danger">Rejected</span>
+                    {% elif report.status == 'In Progress' %}
+                        <span class="badge bg-info">In Progress</span>
+                    {% else %}
+                        <span class="badge bg-success">Resolved</span>
+                    {% endif %}
+                </div>
+                <div class="d-flex justify-content-between align-items-center">
+                    <small class="text-muted">{{ (report.created_at|philippine_time).strftime('%b %d, %Y') }}</small>
+                    <a href="/report/{{ report.id }}" class="btn btn-sm btn-primary">
+                        <i class="bi bi-eye me-1"></i>View
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Desktop Table View (visible on medium+ screens) -->
+    <div class="card border-0 shadow-sm d-none d-md-block">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Ticket ID</th>
+                            <th>Title</th>
+                            <th>Location</th>
+                            <th>Category</th>
+                            <th>Priority</th>
+                            <th>Status</th>
+                            <th>Date</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for report in reports %}
+                        <tr>
+                            <td><code>{{ report.ticket_id }}</code></td>
+                            <td>{{ report.title[:35] }}{% if report.title|length > 35 %}...{% endif %}</td>
+                            <td>{{ report.location[:25] }}{% if report.location|length > 25 %}...{% endif %}</td>
+                            <td>
+                                {% if report.category %}
+                                    <span class="badge bg-secondary">{{ report.category }}</span>
+                                {% else %}
+                                    <span class="badge bg-light text-dark">Not Assigned</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if report.priority %}
+                                    {% if report.priority == 'High' %}
+                                        <span class="badge bg-danger">High</span>
+                                    {% elif report.priority == 'Medium' %}
+                                        <span class="badge bg-warning text-dark">Medium</span>
+                                    {% else %}
+                                        <span class="badge bg-info">Low</span>
+                                    {% endif %}
+                                {% else %}
+                                    <span class="badge bg-light text-dark">Not Assigned</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if report.status == 'Submitted' %}
+                                    <span class="badge bg-warning text-dark">Under Review</span>
+                                {% elif report.status == 'Rejected' %}
+                                    <span class="badge bg-danger">Rejected</span>
+                                {% elif report.status == 'In Progress' %}
+                                    <span class="badge bg-info">In Progress</span>
+                                {% else %}
+                                    <span class="badge bg-success">Resolved</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ (report.created_at|philippine_time).strftime('%b %d, %Y') }}</td>
+                            <td>
+                                <div class="btn-group btn-group-sm" role="group">
+                                    <a href="/report/{{ report.id }}" class="btn btn-outline-primary" title="View Report">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    {% if total_pages > 1 %}
+    <nav class="p-3">
+        <ul class="pagination justify-content-center mb-0">
+            {% if page > 1 %}
+                <li class="page-item">
+                    <a class="page-link" href="/my-reports?page={{ page - 1 }}&keyword={{ keyword }}&category={{ category }}&priority={{ priority }}&status={{ status }}&sort_by={{ sort_by }}">Previous</a>
+                </li>
+            {% endif %}
+            
+            {% for p in range(1, total_pages + 1) %}
+                <li class="page-item {% if p == page %}active{% endif %}">
+                    <a class="page-link" href="/my-reports?page={{ p }}&keyword={{ keyword }}&category={{ category }}&priority={{ priority }}&status={{ status }}&sort_by={{ sort_by }}">{{ p }}</a>
+                </li>
+            {% endfor %}
+            
+            {% if page < total_pages %}
+                <li class="page-item">
+                    <a class="page-link" href="/my-reports?page={{ page + 1 }}&keyword={{ keyword }}&category={{ category }}&priority={{ priority }}&status={{ status }}&sort_by={{ sort_by }}">Next</a>
+                </li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+{% else %}
+    <div class="text-center py-5">
+        <i class="bi bi-inbox display-4 text-muted"></i>
+        <p class="text-muted mt-3">No reports found matching your criteria.</p>
+        <a href="/report/new" class="btn btn-warning">
+            <i class="bi bi-plus-circle me-2"></i>Submit New Report
+        </a>
+    </div>
+{% endif %}
+
+{% endblock %}

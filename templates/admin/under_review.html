@@ -1,0 +1,495 @@
+{% extends "base.html" %}
+
+{% block title %}Under Review - Reports{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h2 class="text-primary mb-1">
+        <i class="bi bi-clipboard-check me-2"></i>Under Review
+    </h2>
+    <p class="text-muted mb-2">Reports awaiting your review - Accept or Reject</p>
+    <div class="d-flex justify-content-between align-items-center">
+        <span class="badge bg-danger text-white fs-6 px-3 py-2">
+            <span id="totalReports">{{ reports|length }}</span> Total Pending
+        </span>
+        <div class="d-flex align-items-center gap-3">
+            <small class="text-muted">
+                <span id="pageInfo">Showing 1-10 of {{ reports|length }}</span>
+            </small>
+            <div class="d-flex align-items-center gap-2">
+                <label class="form-label mb-0 small">Sort:</label>
+                <select class="form-select form-select-sm" style="width: auto;" onchange="setSortOrder(this.value)">
+                    <option value="oldest">Oldest First</option>
+                    <option value="newest">Newest First</option>
+                </select>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <label class="form-label mb-0 small">Per page:</label>
+                <div class="btn-group btn-group-sm">
+                    <button class="btn btn-outline-secondary" onclick="setReportsPerPage(5)">5</button>
+                    <button class="btn btn-outline-secondary active" onclick="setReportsPerPage(10)">10</button>
+                    <button class="btn btn-outline-secondary" onclick="setReportsPerPage(20)">20</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if reports %}
+    <div class="row g-4" id="reportsContainer">
+        {% for report in reports %}
+        <div class="col-12 col-lg-6 report-item">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-warning bg-opacity-10 py-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="mb-0 text-primary">
+                                <i class="bi bi-clock me-1"></i>Awaiting Review
+                            </h6>
+                            <code class="small">{{ report.ticket_id }}</code>
+                        </div>
+                        <small class="text-muted">{{ report.created_at.strftime('%b %d, %Y %I:%M %p') }}</small>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <h5 class="card-title mb-3">{{ report.title }}</h5>
+                    
+                    <div class="row mb-3">
+                        <div class="col-6">
+                            <p class="mb-1">
+                                <i class="bi bi-person text-primary me-1"></i>
+                                <strong>Reporter:</strong>
+                            </p>
+                            {% if report.is_anonymous %}
+                                <p class="text-muted small">{{ report.anonymous_reporter_name }} <span class="badge bg-warning text-dark">Anonymous</span></p>
+                            {% elif report.reporter %}
+                                <p class="text-muted small">{{ report.reporter.full_name }}</p>
+                            {% else %}
+                                <p class="text-muted small">Unknown Reporter</p>
+                            {% endif %}
+                        </div>
+                        <div class="col-6">
+                            <p class="mb-1">
+                                <i class="bi bi-geo-alt text-primary me-1"></i>
+                                <strong>Location:</strong>
+                            </p>
+                            <p class="text-muted small">{{ report.location }}</p>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <p class="mb-1">
+                            <i class="bi bi-file-text text-primary me-1"></i>
+                            <strong>Description:</strong>
+                        </p>
+                        {% if report.description and report.description.strip() %}
+                            <p class="text-muted small">{{ report.description[:150] }}{% if report.description|length > 150 %}...{% endif %}</p>
+                        {% else %}
+                            <p class="text-muted small fst-italic">No additional description provided</p>
+                        {% endif %}
+                    </div>
+                    
+                    {% if report.photo_path %}
+                    <div class="mb-3">
+                        <p class="mb-2">
+                            <i class="bi bi-image text-primary me-1"></i>
+                            <strong>Photo Evidence:</strong>
+                        </p>
+                        {% if report.photo_path.startswith('http://') or report.photo_path.startswith('https://') %}
+                            <img src="{{ report.photo_path }}" class="img-fluid rounded" alt="Report photo" style="max-height: 150px; cursor: pointer;" onclick="showImageModal('{{ report.photo_path }}', '{{ report.ticket_id }}')">
+                        {% else %}
+                            <img src="/static/uploads/{{ report.photo_path }}" class="img-fluid rounded" alt="Report photo" style="max-height: 150px; cursor: pointer;" onclick="showImageModal('/static/uploads/{{ report.photo_path }}', '{{ report.ticket_id }}')">
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="card-footer bg-transparent">
+                    <div class="row g-2">
+                        <div class="col-6">
+                            <button type="button" class="btn btn-success w-100" onclick="showAcceptModal({{ report.id }}, '{{ report.ticket_id }}', '{{ report.title }}')">
+                                <i class="bi bi-check-circle me-1"></i>Accept
+                            </button>
+                        </div>
+                        <div class="col-6">
+                            <button type="button" class="btn btn-danger w-100" onclick="showRejectModal({{ report.id }}, '{{ report.ticket_id }}', '{{ report.title }}')">
+                                <i class="bi bi-x-circle me-1"></i>Reject
+                            </button>
+                        </div>
+                    </div>
+                    <div class="mt-2">
+                        <a href="/admin/report/{{ report.id }}" class="btn btn-outline-primary btn-sm w-100">
+                            <i class="bi bi-eye me-1"></i>View Full Details
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    
+    <!-- Pagination Controls -->
+    <nav aria-label="Reports pagination" class="mt-4" id="paginationNav" style="display: none;">
+        <ul class="pagination justify-content-center" id="paginationControls">
+            <!-- Pagination buttons will be generated by JavaScript -->
+        </ul>
+    </nav>
+{% else %}
+    <div class="text-center py-5">
+        <i class="bi bi-check-circle display-1 text-success"></i>
+        <h4 class="mt-3 text-success">All Caught Up!</h4>
+        <p class="text-muted">No reports are currently awaiting review.</p>
+        <a href="/admin/dashboard" class="btn btn-primary">
+            Back to Dashboard
+        </a>
+    </div>
+{% endif %}
+
+<!-- Accept Modal -->
+<div class="modal fade" id="acceptModal" tabindex="-1" aria-labelledby="acceptModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title" id="acceptModalLabel">
+                    <i class="bi bi-check-circle me-2"></i>Accept Report
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="acceptForm" method="POST">
+                <div class="modal-body">
+                    <div class="alert alert-success">
+                        <i class="bi bi-info-circle me-2"></i>
+                        <strong>Report:</strong> <span id="acceptReportTitle"></span><br>
+                        <strong>Ticket ID:</strong> <span id="acceptTicketId"></span>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="acceptCategory" class="form-label">Category <span class="text-danger">*</span></label>
+                            <select name="category" id="acceptCategory" class="form-select" required>
+                                <option value="">Select Category</option>
+                                <option value="Infrastructure">Infrastructure</option>
+                                <option value="Safety Hazard">Safety Hazard</option>
+                                <option value="Electrical">Electrical</option>
+                                <option value="Plumbing">Plumbing</option>
+                                <option value="Sanitation">Sanitation</option>
+                                <option value="Security">Security</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="acceptPriority" class="form-label">Priority <span class="text-danger">*</span></label>
+                            <select name="priority" id="acceptPriority" class="form-select" required>
+                                <option value="">Select Priority</option>
+                                <option value="Low">Low</option>
+                                <option value="Medium">Medium</option>
+                                <option value="High">High</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="acceptAssignedStaff" class="form-label">Assign to Staff Member <span class="text-danger">*</span></label>
+                        <input type="text" name="assigned_staff" id="acceptAssignedStaff" class="form-control" placeholder="Enter staff member name..." required>
+                        <small class="text-muted">Type the name of the staff member who will handle this report</small>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="acceptNotes" class="form-label">Notes (Optional)</label>
+                        <textarea name="admin_notes" id="acceptNotes" class="form-control" rows="3" placeholder="Any additional notes about this assignment..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-success">
+                        <i class="bi bi-check-circle me-2"></i>Accept & Assign
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Reject Modal -->
+<div class="modal fade" id="rejectModal" tabindex="-1" aria-labelledby="rejectModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title" id="rejectModalLabel">
+                    <i class="bi bi-x-circle me-2"></i>Reject Report
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="rejectForm" method="POST">
+                <div class="modal-body">
+                    <div class="alert alert-danger">
+                        <i class="bi bi-exclamation-triangle me-2"></i>
+                        <strong>Report:</strong> <span id="rejectReportTitle"></span><br>
+                        <strong>Ticket ID:</strong> <span id="rejectTicketId"></span>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="rejectReason" class="form-label">Rejection Reason <span class="text-danger">*</span></label>
+                        <textarea name="rejection_reason" id="rejectReason" class="form-control" rows="4" placeholder="Explain why this report is being rejected..." required minlength="10"></textarea>
+                        <small class="text-muted">Minimum 10 characters. Be specific and helpful to the reporter.</small>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-danger">
+                        <i class="bi bi-x-circle me-2"></i>Reject Report
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Image Modal -->
+<div class="modal fade" id="imageModal" tabindex="-1" aria-labelledby="imageModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="imageModalLabel">Photo Evidence</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-center">
+                <img id="modalImage" src="" class="img-fluid" alt="Report photo">
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function showAcceptModal(reportId, ticketId, title) {
+    document.getElementById('acceptReportTitle').textContent = title;
+    document.getElementById('acceptTicketId').textContent = ticketId;
+    document.getElementById('acceptForm').action = `/admin/report/${reportId}/accept`;
+    
+
+    
+    const modal = new bootstrap.Modal(document.getElementById('acceptModal'));
+    modal.show();
+}
+
+function showRejectModal(reportId, ticketId, title) {
+    document.getElementById('rejectReportTitle').textContent = title;
+    document.getElementById('rejectTicketId').textContent = ticketId;
+    document.getElementById('rejectForm').action = `/admin/report/${reportId}/reject`;
+    
+    const modal = new bootstrap.Modal(document.getElementById('rejectModal'));
+    modal.show();
+}
+
+function showImageModal(imageSrc, ticketId) {
+    document.getElementById('modalImage').src = imageSrc;
+    document.getElementById('imageModalLabel').textContent = `Photo Evidence - ${ticketId}`;
+    
+    const modal = new bootstrap.Modal(document.getElementById('imageModal'));
+    modal.show();
+}
+
+// Form submissions with success handling
+document.getElementById('acceptForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const formData = new FormData(this);
+    const reportId = this.action.split('/')[4]; // Extract report ID from action URL
+    
+    fetch(this.action, {
+        method: 'POST',
+        body: formData
+    }).then(response => {
+        if (response.ok) {
+            // Close modal and remove the card from view
+            bootstrap.Modal.getInstance(document.getElementById('acceptModal')).hide();
+            location.reload(); // Refresh to update the list
+        } else {
+            alert('Error accepting report. Please try again.');
+        }
+    }).catch(error => {
+        alert('Error accepting report. Please try again.');
+    });
+});
+
+document.getElementById('rejectForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const formData = new FormData(this);
+    
+    fetch(this.action, {
+        method: 'POST',
+        body: formData
+    }).then(response => {
+        if (response.ok) {
+            // Close modal and remove the card from view
+            bootstrap.Modal.getInstance(document.getElementById('rejectModal')).hide();
+            location.reload(); // Refresh to update the list
+        } else {
+            alert('Error rejecting report. Please try again.');
+        }
+    }).catch(error => {
+        alert('Error rejecting report. Please try again.');
+    });
+});
+
+// Client-side pagination and sorting
+let currentPage = 1;
+let reportsPerPage = 10;
+let allReports = [];
+let sortOrder = 'oldest'; // Default to oldest first (matches backend order)
+
+document.addEventListener('DOMContentLoaded', function() {
+    allReports = Array.from(document.querySelectorAll('.report-item'));
+    // Extract dates for sorting
+    allReports.forEach(report => {
+        const dateElement = report.querySelector('.card-header small.text-muted');
+        if (dateElement) {
+            const dateText = dateElement.textContent.trim();
+            report.dataset.date = dateText;
+            // Convert to timestamp for easier sorting
+            report.dataset.timestamp = new Date(dateText).getTime();
+        }
+    });
+    updatePagination();
+});
+
+function setReportsPerPage(perPage) {
+    reportsPerPage = perPage;
+    currentPage = 1;
+    
+    // Update active button
+    document.querySelectorAll('.btn-group .btn').forEach(btn => btn.classList.remove('active'));
+    event.target.classList.add('active');
+    
+    updatePagination();
+}
+
+function setSortOrder(order) {
+    sortOrder = order;
+    currentPage = 1;
+    sortReports();
+    updatePagination();
+}
+
+function sortReports() {
+    const container = document.getElementById('reportsContainer');
+    
+    // Sort reports based on timestamp
+    allReports.sort((a, b) => {
+        const timestampA = parseInt(a.dataset.timestamp) || 0;
+        const timestampB = parseInt(b.dataset.timestamp) || 0;
+        
+        if (sortOrder === 'newest') {
+            return timestampB - timestampA; // Newest first
+        } else {
+            return timestampA - timestampB; // Oldest first
+        }
+    });
+    
+    // Re-append sorted reports to container
+    allReports.forEach(report => {
+        container.appendChild(report);
+    });
+}
+
+function goToPage(page) {
+    currentPage = page;
+    updatePagination();
+}
+
+function updatePagination() {
+    const totalReports = allReports.length;
+    const totalPages = Math.ceil(totalReports / reportsPerPage);
+    const startIndex = (currentPage - 1) * reportsPerPage;
+    const endIndex = startIndex + reportsPerPage;
+    
+    // Hide all reports
+    allReports.forEach(report => report.style.display = 'none');
+    
+    // Show reports for current page
+    for (let i = startIndex; i < endIndex && i < totalReports; i++) {
+        allReports[i].style.display = 'block';
+    }
+    
+    // Update page info
+    const actualEnd = Math.min(endIndex, totalReports);
+    document.getElementById('pageInfo').textContent = 
+        `Showing ${startIndex + 1}-${actualEnd} of ${totalReports}`;
+    
+    // Generate pagination controls
+    generatePaginationControls(totalPages);
+    
+    // Show/hide pagination nav
+    const paginationNav = document.getElementById('paginationNav');
+    if (totalPages > 1) {
+        paginationNav.style.display = 'block';
+    } else {
+        paginationNav.style.display = 'none';
+    }
+}
+
+function generatePaginationControls(totalPages) {
+    const paginationControls = document.getElementById('paginationControls');
+    paginationControls.innerHTML = '';
+    
+    // Previous button
+    const prevLi = document.createElement('li');
+    prevLi.className = `page-item ${currentPage === 1 ? 'disabled' : ''}`;
+    prevLi.innerHTML = `
+        <a class="page-link" href="#" onclick="goToPage(${currentPage - 1}); return false;" aria-label="Previous">
+            <span aria-hidden="true">&laquo;</span>
+        </a>
+    `;
+    paginationControls.appendChild(prevLi);
+    
+    // Page numbers
+    const startPage = Math.max(1, currentPage - 2);
+    const endPage = Math.min(totalPages, currentPage + 2);
+    
+    if (startPage > 1) {
+        const firstLi = document.createElement('li');
+        firstLi.className = 'page-item';
+        firstLi.innerHTML = `<a class="page-link" href="#" onclick="goToPage(1); return false;">1</a>`;
+        paginationControls.appendChild(firstLi);
+        
+        if (startPage > 2) {
+            const ellipsisLi = document.createElement('li');
+            ellipsisLi.className = 'page-item disabled';
+            ellipsisLi.innerHTML = '<span class="page-link">...</span>';
+            paginationControls.appendChild(ellipsisLi);
+        }
+    }
+    
+    for (let i = startPage; i <= endPage; i++) {
+        const pageLi = document.createElement('li');
+        pageLi.className = `page-item ${i === currentPage ? 'active' : ''}`;
+        pageLi.innerHTML = `<a class="page-link" href="#" onclick="goToPage(${i}); return false;">${i}</a>`;
+        paginationControls.appendChild(pageLi);
+    }
+    
+    if (endPage < totalPages) {
+        if (endPage < totalPages - 1) {
+            const ellipsisLi = document.createElement('li');
+            ellipsisLi.className = 'page-item disabled';
+            ellipsisLi.innerHTML = '<span class="page-link">...</span>';
+            paginationControls.appendChild(ellipsisLi);
+        }
+        
+        const lastLi = document.createElement('li');
+        lastLi.className = 'page-item';
+        lastLi.innerHTML = `<a class="page-link" href="#" onclick="goToPage(${totalPages}); return false;">${totalPages}</a>`;
+        paginationControls.appendChild(lastLi);
+    }
+    
+    // Next button
+    const nextLi = document.createElement('li');
+    nextLi.className = `page-item ${currentPage === totalPages ? 'disabled' : ''}`;
+    nextLi.innerHTML = `
+        <a class="page-link" href="#" onclick="goToPage(${currentPage + 1}); return false;" aria-label="Next">
+            <span aria-hidden="true">&raquo;</span>
+        </a>
+    `;
+    paginationControls.appendChild(nextLi);
+}
+</script>
+{% endblock %}

@@ -1,0 +1,357 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Guide{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="text-center mb-5">
+                <h1 class="display-5 text-primary mb-3">
+                    <i class="bi bi-shield-check me-3"></i>Admin Guide
+                </h1>
+                <p class="lead text-muted">Complete guide for managing the Alisto Safety Reporting System</p>
+            </div>
+
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-warning text-dark py-3">
+                    <h4 class="mb-0"><i class="bi bi-key-fill me-2"></i>Admin Credentials & Access</h4>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-danger">
+                        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                        <strong>IMPORTANT:</strong> Change default passwords immediately after first login for security!
+                    </div>
+                    
+                    <h5 class="text-primary mb-3">Default Super Admin Account</h5>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <h6 class="card-title text-danger">Super Administrator</h6>
+                                    <p class="mb-1"><strong>User ID:</strong> <code>2024-00001</code></p>
+                                    <p class="mb-1"><strong>Username:</strong> <code>superadmin</code></p>
+                                    <p class="mb-1"><strong>Password:</strong> <code>admin123</code></p>
+                                    <p class="mb-0"><strong>Email:</strong> <code>admin@evsu-oc.edu.ph</code></p>
+                                    <small class="text-muted">Note: Uses "Student ID" format for all user types</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="text-primary">Super Admin Privileges:</h6>
+                            <ul class="mb-0">
+                                <li>All admin functions</li>
+                                <li>Grant/revoke admin privileges</li>
+                                <li>Manage all user accounts</li>
+                                <li>Cannot be deactivated by other admins</li>
+                                <li>Full system access</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <h5 class="text-primary mb-3 mt-4">Creating Additional Admins</h5>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>Method 1: Environment Variables</h6>
+                            <p class="small">Add user IDs to <code>ADMIN_STUDENT_IDS</code> in environment:</p>
+                            <code class="small">ADMIN_STUDENT_IDS=2024-00002,2024-00003</code>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Method 2: Super Admin Panel</h6>
+                            <ol class="small">
+                                <li>Login as Super Admin</li>
+                                <li>Go to "Users" section</li>
+                                <li>Find the user account</li>
+                                <li>Click "Grant Admin" button</li>
+                            </ol>
+                        </div>
+                    </div>
+                    
+                    <div class="alert alert-info mt-3 mb-0">
+                        <i class="bi bi-info-circle me-2"></i>
+                        <strong>Security Note:</strong> Regular admins can manage reports and users but cannot grant/revoke admin privileges. Only Super Admins have full system control.
+                    </div>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-primary text-white py-3">
+                    <h4 class="mb-0"><i class="bi bi-speedometer2 me-2"></i>Dashboard Overview</h4>
+                </div>
+                <div class="card-body">
+                    <p>The admin dashboard provides a real-time overview of all safety reports:</p>
+                    <ul>
+                        <li><strong>Submitted Reports:</strong> New reports awaiting review and categorization</li>
+                        <li><strong>In Progress Reports:</strong> Reports currently being addressed by maintenance staff</li>
+                        <li><strong>Resolved Reports:</strong> Completed reports with resolution proof</li>
+                        <li><strong>Rejected Reports:</strong> Reports that didn't meet criteria for processing</li>
+                        <li><strong>Total Users:</strong> Number of registered users in the system</li>
+                        <li><strong>Anonymous Reports:</strong> Count of reports submitted without registration</li>
+                        <li><strong>Blocked Emails:</strong> Number of emails blocked from anonymous reporting</li>
+                        <li><strong>User Satisfaction:</strong> Average rating from user feedback (1-5 stars)</li>
+                        <li><strong>Charts:</strong> Visual breakdown by category, priority, and status</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-info text-white py-3">
+                    <h4 class="mb-0"><i class="bi bi-clipboard-data me-2"></i>Managing Reports</h4>
+                </div>
+                <div class="card-body">
+                    <h5 class="text-primary mb-3">Report Status Flow</h5>
+                    <div class="alert alert-info">
+                        <strong>Status Progression:</strong> Submitted → In Progress → Resolved (or Submitted → Rejected)
+                        <br><small class="text-muted">Note: Status can only move forward, not backwards. Resolved reports cannot be changed.</small>
+                    </div>
+                    
+                    <h5 class="text-primary mb-3 mt-4">Processing New Reports (Under Review)</h5>
+                    <p>New reports start with "Submitted" status and require admin action:</p>
+                    
+                    <h6 class="text-success">To Accept a Report:</h6>
+                    <ol>
+                        <li>Go to <strong>"Under Review"</strong> section</li>
+                        <li>Click on a submitted report to review details</li>
+                        <li>Assign appropriate <strong>Category</strong> (Infrastructure, Safety Hazard, Electrical, etc.)</li>
+                        <li>Set <strong>Priority</strong> level (Low/Medium/High)</li>
+                        <li>Assign to <strong>Staff Member</strong> responsible for resolution</li>
+                        <li>Add <strong>Admin Notes</strong> explaining the assignment</li>
+                        <li>Click <strong>"Accept Report"</strong> - status automatically changes to "In Progress"</li>
+                    </ol>
+                    
+                    <h6 class="text-danger mt-4">To Reject a Report:</h6>
+                    <ol>
+                        <li>Click <strong>"Reject Report"</strong> button</li>
+                        <li>Provide detailed <strong>rejection reason</strong> (minimum 10 characters)</li>
+                        <li>Report status changes to "Rejected" and reporter is notified</li>
+                    </ol>
+                    
+                    <h5 class="text-primary mb-3 mt-4">Updating In-Progress Reports</h5>
+                    <ol>
+                        <li>Click on an "In Progress" report</li>
+                        <li>Update <strong>Priority</strong> if needed</li>
+                        <li>Add <strong>Admin Notes</strong> to communicate progress</li>
+                        <li>When work is complete, change status to <strong>"Resolved"</strong></li>
+                        <li>Upload <strong>proof/evidence</strong> of resolution (optional but recommended)</li>
+                        <li>Click "Update Report" to save changes</li>
+                    </ol>
+
+                    <div class="alert alert-warning mt-3">
+                        <i class="bi bi-exclamation-triangle me-2"></i>
+                        <strong>Important:</strong> Once a report is marked as "Resolved", it cannot be edited or reverted. Users will receive feedback request emails.
+                    </div>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-success text-white py-3">
+                    <h4 class="mb-0"><i class="bi bi-people me-2"></i>User Management</h4>
+                </div>
+                <div class="card-body">
+                    <h5 class="text-primary mb-3">User Actions</h5>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p><i class="bi bi-person-x text-danger me-2"></i><strong>Deactivate User:</strong> Temporarily disable a user account (prevents login)</p>
+                            <p><i class="bi bi-person-check text-success me-2"></i><strong>Activate User:</strong> Re-enable a deactivated account</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><i class="bi bi-shield-plus text-warning me-2"></i><strong>Grant Admin:</strong> Give admin privileges to a user (Super Admin only)</p>
+                            <p><i class="bi bi-shield-minus text-secondary me-2"></i><strong>Remove Admin:</strong> Revoke admin privileges (Super Admin only)</p>
+                        </div>
+                    </div>
+                    
+                    <h5 class="text-primary mb-3 mt-4">User Categories & Filters</h5>
+                    <ul>
+                        <li><strong>All Users:</strong> View all registered users</li>
+                        <li><strong>Students:</strong> Filter by student accounts (non-admin)</li>
+                        <li><strong>Faculty:</strong> Filter by faculty accounts (non-admin)</li>
+                        <li><strong>Admins:</strong> View all admin accounts</li>
+                        <li><strong>Deactivated:</strong> View all deactivated accounts</li>
+                        <li><strong>Keyword Search:</strong> Search by ID, username, name, or email</li>
+                    </ul>
+                    
+                    <div class="alert alert-info mt-3">
+                        <i class="bi bi-info-circle me-2"></i>
+                        <strong>Note:</strong> You cannot deactivate your own account or change your own admin status. Super Admin privileges are required for admin management.
+                    </div>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-dark text-white py-3">
+                    <h4 class="mb-0"><i class="bi bi-incognito me-2"></i>Anonymous Reporting Management</h4>
+                </div>
+                <div class="card-body">
+                    <h5 class="text-primary mb-3">Anonymous Reports</h5>
+                    <p>Anonymous reports work similarly to regular reports but with some differences:</p>
+                    <ul>
+                        <li>No user account required - only email for notifications</li>
+                        <li>Same review and processing workflow as regular reports</li>
+                        <li>Email notifications sent for status updates</li>
+                        <li>Can be tracked using Ticket ID without login</li>
+                        <li>Same rate limits apply (5 reports per 24 hours per email)</li>
+                    </ul>
+                    
+                    <h5 class="text-primary mb-3 mt-4">Email Blocking System</h5>
+                    <p>Manage blocked emails in the <strong>"Anonymous Blocks"</strong> section:</p>
+                    <ul>
+                        <li><strong>Block Email:</strong> Prevent specific emails from submitting anonymous reports</li>
+                        <li><strong>Unblock Email:</strong> Remove email from block list</li>
+                        <li><strong>Block Reasons:</strong> Optional reasons for blocking (for internal reference)</li>
+                        <li><strong>Quick Block:</strong> Block emails directly from report details pages</li>
+                    </ul>
+                    
+                    <div class="alert alert-warning">
+                        <i class="bi bi-exclamation-triangle me-2"></i>
+                        <strong>Use Responsibly:</strong> Only block emails that are being misused or violating reporting guidelines.
+                    </div>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-warning text-dark py-3">
+                    <h4 class="mb-0"><i class="bi bi-bell me-2"></i>Notifications & Communication</h4>
+                </div>
+                <div class="card-body">
+                    <h5 class="text-primary mb-3">Admin Notifications</h5>
+                    <p>Admins receive real-time notifications for:</p>
+                    <ul>
+                        <li><strong>Report Submitted:</strong> New reports from registered users</li>
+                        <li><strong>Anonymous Report Submitted:</strong> New anonymous reports</li>
+                        <li><strong>Report Deleted:</strong> When users delete their submitted reports</li>
+                        <li><strong>Feedback Received:</strong> When users provide feedback on resolved reports</li>
+                    </ul>
+                    
+                    <h5 class="text-primary mb-3 mt-4">Email Notifications</h5>
+                    <p>The system automatically sends emails to users for:</p>
+                    <ul>
+                        <li><strong>Status Updates:</strong> When report status changes</li>
+                        <li><strong>Feedback Requests:</strong> When reports are marked as resolved</li>
+                        <li><strong>Anonymous Confirmations:</strong> Confirmation emails for anonymous reports</li>
+                        <li><strong>Password Resets:</strong> Password reset links</li>
+                    </ul>
+                    
+                    <p class="mb-0">Click the bell icon in the navigation bar to view and manage notifications. Use "Mark All Read" to clear notification badges.</p>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-secondary text-white py-3">
+                    <h4 class="mb-0"><i class="bi bi-search me-2"></i>Search & Filters</h4>
+                </div>
+                <div class="card-body">
+                    <h5 class="text-primary mb-3">Reports Page</h5>
+                    <p>Use advanced filters to find specific reports:</p>
+                    <ul>
+                        <li><strong>Keyword Search:</strong> Search by title, description, location, or ticket ID</li>
+                        <li><strong>Category Filter:</strong> Filter by report category (Infrastructure, Safety Hazard, etc.)</li>
+                        <li><strong>Priority Filter:</strong> Filter by priority level (Low/Medium/High)</li>
+                        <li><strong>Status Filter:</strong> Filter by current status (Submitted/In Progress/Resolved/Rejected)</li>
+                        <li><strong>Anonymous Filter:</strong> Show only anonymous reports</li>
+                        <li><strong>Sort Options:</strong> Sort by newest, oldest, priority high-to-low, or priority low-to-high</li>
+                        <li><strong>Pagination:</strong> Navigate through multiple pages of results (10 per page)</li>
+                    </ul>
+                    
+                    <h5 class="text-primary mb-3 mt-4">User Management Filters</h5>
+                    <ul>
+                        <li><strong>User Categories:</strong> All, Students, Faculty, Admins, Deactivated</li>
+                        <li><strong>Keyword Search:</strong> Search by user ID, username, full name, or email</li>
+                        <li><strong>Pagination:</strong> Browse through user lists efficiently</li>
+                    </ul>
+                    
+                    <h5 class="text-primary mb-3 mt-4">Feedback Management</h5>
+                    <ul>
+                        <li><strong>View All Feedback:</strong> See ratings and comments from users</li>
+                        <li><strong>Linked Reports:</strong> Click to view the original report</li>
+                        <li><strong>User Information:</strong> See who provided the feedback</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-purple text-white py-3" style="background-color: #6f42c1;">
+                    <h4 class="mb-0"><i class="bi bi-download me-2"></i>Report Export System</h4>
+                </div>
+                <div class="card-body">
+                    <p>Generate comprehensive reports for analysis and record-keeping:</p>
+                    
+                    <h5 class="text-primary mb-3">Export Options</h5>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6><i class="bi bi-file-earmark-spreadsheet text-success me-2"></i>CSV Export</h6>
+                            <ul>
+                                <li>Spreadsheet format for data analysis</li>
+                                <li>Compatible with Excel, Google Sheets</li>
+                                <li>Includes all report fields and metadata</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6><i class="bi bi-file-earmark-pdf text-danger me-2"></i>PDF Export</h6>
+                            <ul>
+                                <li>Professional formatted reports</li>
+                                <li>Ready for printing and sharing</li>
+                                <li>Includes charts and summaries</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <h5 class="text-primary mb-3 mt-4">Time Periods</h5>
+                    <ul>
+                        <li><strong>Last 7 Days:</strong> Recent activity overview</li>
+                        <li><strong>Last 30 Days:</strong> Monthly summary</li>
+                        <li><strong>Last 90 Days:</strong> Quarterly analysis</li>
+                        <li><strong>All Time:</strong> Complete historical data</li>
+                    </ul>
+                    
+                    <p class="mb-0">Access export functionality from the dropdown menu under your profile or directly at <code>/admin/export</code></p>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-danger text-white py-3">
+                    <h4 class="mb-0"><i class="bi bi-exclamation-octagon me-2"></i>Best Practices & Guidelines</h4>
+                </div>
+                <div class="card-body">
+                    <h5 class="text-primary mb-3">Report Management</h5>
+                    <ul>
+                        <li>Review new reports promptly to maintain user trust and safety</li>
+                        <li>Assign appropriate categories and priorities based on photo evidence</li>
+                        <li>Update report status regularly to keep users informed</li>
+                        <li>Add clear, professional admin notes explaining actions taken</li>
+                        <li>Upload proof/evidence when marking reports as resolved (recommended)</li>
+                        <li>Prioritize high-priority and safety-critical reports first</li>
+                    </ul>
+                    
+                    <h5 class="text-primary mb-3 mt-4">User Communication</h5>
+                    <ul>
+                        <li>Provide detailed rejection reasons when declining reports</li>
+                        <li>Monitor user feedback to improve response quality</li>
+                        <li>Respond to feedback comments when appropriate</li>
+                        <li>Use professional language in all admin notes</li>
+                    </ul>
+                    
+                    <h5 class="text-primary mb-3 mt-4">System Security</h5>
+                    <ul>
+                        <li>Keep user information confidential and secure</li>
+                        <li>Use email blocking responsibly for genuine abuse cases</li>
+                        <li>Monitor anonymous reporting for patterns of misuse</li>
+                        <li>Regularly review and clean up old notifications</li>
+                        <li>Export reports regularly for backup and analysis</li>
+                    </ul>
+                    
+                    <div class="alert alert-info mt-3 mb-0">
+                        <i class="bi bi-lightbulb me-2"></i>
+                        <strong>Tip:</strong> Use the dashboard statistics and export features to identify trends and improve campus safety response times.
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center mt-5">
+                <a href="/admin/dashboard" class="btn btn-primary btn-lg">
+                    <i></i>Back to Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
